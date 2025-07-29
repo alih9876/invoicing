@@ -10,6 +10,7 @@ class Invoice extends Model
         'bpos_id',
         'invoice_type',
         'ntn_cnic',
+        'sale_province',
         'buyer_seller_name',
         'destination_address',
         'sale_type',
