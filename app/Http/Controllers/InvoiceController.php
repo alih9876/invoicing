@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\HSCode;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use Maatwebsite\Excel\Facades\Excel;
@@ -27,19 +28,19 @@ class InvoiceController extends Controller
 
     public function create(Excel $excel)
     {
-        $allRows = Excel::toArray(null, storage_path('app/HS_Codes_List.xlsx'))[0];
-          // Remove the header row
-        $dataRows = array_slice($allRows, 1);
+        // $allRows = Excel::toArray(null, storage_path('app/HS_Codes_List.xlsx'))[0];
+        //   // Remove the header row
+        // $dataRows = array_slice($allRows, 1);
        
-        // Build HS Code => Description array
-        $hsCodes = [];
-        foreach ($dataRows as $row) {
-            if (!empty($row[0]) && !empty($row[1])) {
-                $hsCodes[trim($row[0])] = trim($row[1]);
-            }
-        }
+        // // Build HS Code => Description array
+        // $hsCodes = [];
+        // foreach ($dataRows as $row) {
+        //     if (!empty($row[0]) && !empty($row[1])) {
+        //         $hsCodes[trim($row[0])] = trim($row[1]);
+        //     }
+        // }
       
-        
+        $hsCodes = HSCode::orderBy('id','ASC')->get();
         return view('invoices.create',compact('hsCodes'));
     }
 

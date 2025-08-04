@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Invoice;
+use App\Imports\HsCodesImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DashboardController extends Controller
 {
@@ -17,4 +19,27 @@ class DashboardController extends Controller
             'successfulInvoices' => Invoice::where('status', 1)->count(),
         ]);
     }
+
+
+     public function showUploadForm()
+    {
+        return view('hs_codes.upload');
+    }
+
+
+     /**
+     * Handle the uploaded Excel and import.
+     */
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls',
+        ]);
+
+        Excel::import(new HsCodesImport, $request->file('file'));
+
+        return redirect()->back()->with('success', 'HS codes imported successfully!');
+    }
+
+
 }

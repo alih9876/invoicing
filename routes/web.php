@@ -3,6 +3,11 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProvinceController;
+use App\Http\Controllers\HsCodeController;
+use App\Http\Controllers\SaleTypeController;
+use App\Http\Controllers\SROScheduleController;
+
 
 use App\Http\Controllers\InvoiceController;
 
@@ -35,6 +40,28 @@ Route::middleware('auth')->group(function () {
     Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices_store', [InvoiceController::class, 'store'])->name('invoices.store');
+
+    Route::get('hs-codes/upload', [DashboardController::class, 'showUploadForm'])->name('hs_codes.upload');
+    Route::post('hs-codes/import', [DashboardController::class, 'import'])->name('hs_codes.import');
+
+    Route::get('/provinces', [ProvinceController::class, 'index'])->name('provinces.index');
+    Route::post('/provinces/sync', [ProvinceController::class, 'sync'])->name('provinces.sync');
+
+
+    Route::get('/hs_codes', [HsCodeController::class, 'index'])->name('hs_codes.index');
+    Route::post('/hs_codes/sync', [HsCodeController::class, 'sync'])->name('hs_codes.sync');
+
+
+    Route::get('/sales_type', [SaleTypeController::class, 'index'])->name('sales_type.index');
+    Route::post('/sales_type/sync', [SaleTypeController::class, 'sync'])->name('sales_type.sync');
+
+
+    Route::get('/sro_schedule', [SROScheduleController::class, 'index'])->name('sro_schedule.index');
+    Route::post('/sro_schedule/sync', [SROScheduleController::class, 'sync'])->name('sro_schedule.sync');
+
+
+
+
 
 });
 

@@ -3,6 +3,8 @@
 <head>
     <title>FBR Digital Invoice</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- HEAD -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         .form-section {
@@ -67,6 +69,25 @@
                            
                     <!-- Invoice Header Section -->
                     <div class="form-section">
+
+                        <div class="text-center mb-4">
+                            <label class="fw-bold me-3">Type:</label>
+
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="invoice_type_group" id="radioPurchases" value="Purchases">
+                                <label class="form-check-label" for="radioPurchases">Purchases</label>
+                            </div>
+
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="invoice_type_group" id="radioSales" value="Sales" checked>
+                                <label class="form-check-label" for="radioSales">Sales</label>
+                            </div>
+                        
+                           
+                        </div>
+
+
+
                         <h3>Invoice Information</h3>
                         <div class="row g-3">
                             <div class="col-md-4">
@@ -74,19 +95,21 @@
                                 <input type="text" name="ntn_cnic" class="form-control" required>
                             </div>
 
+                          
+
                             <div class="col-md-4">
                                 <label class="form-label">Buyer Name*</label>
                                 <input type="text" name="buyer_seller_name" class="form-control" required>
                             </div>
 
+
+                       
                              <div class="col-md-4">
                                 <label class="form-label">Invoice Type*</label>
-                                <select name="invoice_type" class="form-select" required>
-                                    <option value="">Select Type</option>
-                                    <option value="1">Purchase</option>
-                                    <option value="2">Sale</option>
-                                    <option value="3">Debit Note</option>
-                                    <option value="4">Credit Note</option>
+                                <select name="invoice_type" id="invoice_type_select" class="form-select" required>
+                                        <option value="">Select Type</option>
+                                        <option value="2">Sales Invoice</option>
+                                        <option value="3">Debit Note</option>
                                 </select>
                             </div>
 
@@ -119,17 +142,7 @@
                         <div class="row g-3 mt-2">
                             <div class="col-md-6">
                                 <label class="form-label">Destination Of Supply*</label>
-                                 <select name="destination_address" class="form-select" required>
-                                    <option value="">Select Destination</option>
-                                    <option value="AZAD JAMMU AND KASHMIR">AZAD JAMMU AND KASHMIR</option>
-                                    <option value="BALOCHISTAN">BALOCHISTAN</option>
-                                    <option value="CAPITAL TERRITORY">CAPITAL TERRITORY</option>
-                                    <option value="FATA/PATA">FATA/PATA</option>
-                                     <option value="PUNJAB">PUNJAB</option>
-                                      <option value="GILGIT BALTISTAN">GILGIT BALTISTAN</option>
-                                       <option value="KHYBER PAKHTUNKHWA">KHYBER PAKHTUNKHWA</option>
-                                        <option value="SINDH">SINDH</option>
-                                </select>
+                                <input type="text" name="destination_address" class="form-control" required>
                             </div>
 
                             <div class="col-md-6">
@@ -139,6 +152,8 @@
                                     <option value="1">{{__('Goods at standard rate (default)')}}</option>
                                 </select>
                             </div>
+
+
                       
                         </div>
 
@@ -154,23 +169,36 @@
                                 <div class="row g-3">
                                     <div class="col-md-12">
                                         <label class="form-label">HS Code Description*</label>
-                                          <select name="items[0][hs_code]" class="form-select" required>
+                                          <select name="items[0][hs_code]" class="form-select hs-code-select" required>
                                             <option value="">Select HS Code</option>
-                                             @foreach($hsCodes as $code => $desc)
-                                                <option value="{{ $code }}">{{ $code }}--{{ $desc }}</option>
-                                            @endforeach
+                                                @foreach($hsCodes as $code => $hscode)
+                                                       <option value="{{ $hscode->hs_code }}">{{ $hscode->hs_code }} -- {{ $hscode->description }}</option>
+                                                @endforeach
                                             </select>
                                     
                                     </div>
                                 </div>
                                 <br>
-                                <div class="row g-3">
+
+                                <div id="item-template" class="d-none">
+                                    <div class="item-row" data-index="__INDEX__">
+                                        <select name="items[__INDEX__][hs_code]" class="form-select hs-code-select" required>
+                                            <option value="">Select HS Code</option>
+                                            @foreach($hsCodes as $code => $hscode)
+                                                <option value="{{ $hscode->hs_code }}">{{ $hscode->hs_code }} -- {{ $hscode->description }}</option>
+                                            @endforeach
+                                        </select>
+                                        <!-- Add other inputs here as needed -->
+                                    </div>
+                                </div>
+
+                                {{-- <div class="row g-3">
                                     <div class="col-md-12">
                                         <label class="form-label">Product Code*</label>
                                         <input readonly type="text" name="items[0][product_code]" value="" class="form-control">
                                     </div>
                                 </div>
-                                <br>
+                                <br> --}}
 
 
 
@@ -188,7 +216,11 @@
                                  
                                     <div class="col-md-4">
                                         <label class="form-label">Rate (%)*</label>
-                                        <input type="number" step="0.01" name="items[0][rate]" class="form-control" required readonly>
+                                        {{-- <input type="number" step="0.01" name="items[0][rate]" class="form-control" required readonly> --}}
+                                        <select name="items[0][rate]" class="form-select rate-select" required>
+                                            <option value="">Select Rate</option>
+                                            <!-- Add more if needed -->
+                                        </select>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">UoM*</label>
@@ -239,6 +271,9 @@
                                         <label class="form-label">Value Excl. ST*</label>
                                         <input type="number" step="0.01" name="items[0][value_sales_excluding_st]" class="form-control" required>
                                     </div>
+
+                               
+
                                     <div class="col-md-4">
                                         <label class="form-label">Sales Tax*</label>
                                         <input type="number" step="0.01" name="items[0][sales_tax_applicable]" class="form-control" required readonly>
@@ -255,6 +290,9 @@
                                         <label class="form-label">ST Withheld</label>
                                         <input type="number" step="0.01" name="items[0][st_withheld_at_source]" class="form-control" readonly>
                                     </div>
+
+                               
+
                                     <div class="col-md-4">
                                         <label class="form-label">Extra Tax</label>
                                         <input type="number" step="0.01" name="items[0][extra_tax]" class="form-control">
@@ -263,6 +301,8 @@
                                         <label class="form-label">Further Tax</label>
                                         <input type="number" step="0.01" name="items[0][further_tax]" class="form-control">
                                     </div>
+
+                                    
                                 </div>
                                   <br>
                                 <div class="row g-3 mt-2">
@@ -270,6 +310,8 @@
                                         <label class="form-label">Total Values*</label>
                                         <input type="number" step="0.01" name="items[0][total_values]" value="0" class="form-control" required readonly>
                                     </div>
+
+
                                     <div class="col-md-4">
                                         <label class="form-label">SRO/Schedule No</label>
                                         <select name="items[0][sro_schedule_no]" class="form-control">
@@ -385,24 +427,92 @@
         </div>
     </div>
 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
     <script>
         $(document).ready(function() {
+
+           
+
+            const $invoiceTypeSelect = $('#invoice_type_select');
+
+            const salesOptions = [
+                { value: '2', text: 'Sales Invoice' },
+                { value: '3', text: 'Debit Note' }
+            ];
+
+            const purchaseOptions = [
+                { value: '1', text: 'Purchase Invoice' },
+                { value: '4', text: 'Credit Note' }
+            ];
+
+
+            function updateInvoiceTypeOptions(mode) {
+                $invoiceTypeSelect.empty().append('<option value="">Select Type</option>');
+
+                const options = mode === 'Purchases' ? purchaseOptions : salesOptions;
+
+                $.each(options, function (i, opt) {
+                    $invoiceTypeSelect.append($('<option>', {
+                        value: opt.value,
+                        text: opt.text
+                    }));
+                });
+            }
+
+            // Initial set on page load
+            const defaultMode = $('input[name="invoice_type_group"]:checked').val();
+            updateInvoiceTypeOptions(defaultMode);
+
+            // When radio changes
+            $('input[name="invoice_type_group"]').on('change', function () {
+                const selectedMode = $(this).val();
+                updateInvoiceTypeOptions(selectedMode);
+            });
+
+
+             // 0) Cache originals
+            const $invoiceInfo    = $('.form-section').first();              // the whole “Invoice Information” section
+            const origInvoiceInfo = $invoiceInfo.html();                     // its original HTML
+            const $firstRow       = $('#items-container .item-row').first(); // the very first item‑row
+            const origFirstRow    = $firstRow.clone();                       // clone for later
+
+
              // keep track of how many items we’ve got
             let itemIndex = $('#items-container .item-row').length;
 
                // cache the first row’s HTML as our template
-            const $templateRow = $('#items-container .item-row').first().clone();
+            // const $templateRow = $('#items-container .item-row').first().clone();
+            const $templateRow = $('#items-container .item-row').clone();
+
+            $('.hs-code-select').select2({
+                placeholder: "Select HS Code",
+                allowClear: true,
+                width: '100%'
+            });
+
 
              // 1) whenever sale_type changes, (de)activate all rate fields
-            $('#sale_type').on('change', function() {
-                const isStandard = $(this).val() === '1';
-                // target any input whose name ends with [rate]
-                $('input[name$="[rate]"]').each(function() {
-                    if (isStandard) {
-                        $(this).val('18.00').prop('readonly', true);
+            $('#sale_type').on('change', function () {
+                const saleType = $(this).val();
+
+                $('.rate-select').each(function () {
+                    const $select = $(this);
+                
+                    if (saleType === '1') {
+                        // Remove if already exists (to avoid duplicates), then add
+                        $select.find('option[value="18.00"]').remove();
+                        $select.append('<option value="18.00">18%</option>');
                     } else {
-                        $(this).prop('readonly', true).val('');
+                        // Clear and remove 18% if not applicable
+                        $select.val('');
+                        $select.find('option[value="18.00"]').remove();
                     }
+                
+                    // Make sure it's always enabled
+                    $select.prop('disabled', false);
                 });
             });
 
@@ -414,10 +524,10 @@
                 const fullText = $(this).find('option:selected').text().trim();
                 // find the row container
                 const $row = $(this).closest('.item-row');
-                // set its product_code input to that text
-                $row.find('input[name$="[product_code]"]')
-                    .val(fullText)
-                    .prop('readonly', true);   // keep it read-only
+                // set its product_description input to that text
+                $row.find('input[name$="[product_description]"]')
+                    .val(fullText);
+                    // .prop('readonly', true);   // keep it read-only
             });
 
 
@@ -428,13 +538,16 @@
             function resetFields($row) {
                 $row.find('input').val('');
                 $row.find('select').prop('selectedIndex', 0);
-                $row.find('input[name$="[product_code]"]').val('');
+              
+              
+                // $row.find('input[name$="[product_code]"]').val('');
                 $row.find('input[name$="[total_values]"]').val(0);
             }
 
 
             // “Add Another Item” handler
         $('#add-item').click(function() {
+          
             // clone the template
             const $newRow = $templateRow.clone();
 
@@ -449,6 +562,8 @@
                 $(this).attr('name', newName);
             });
 
+             // Clear values
+            $newRow.find('input, select').val('');
              // clear values & unlock rate by default
             $newRow.find('input, select').each(function() {
                 $(this).val('');
@@ -460,24 +575,38 @@
             // clear any values
             resetFields($newRow);
 
+          
             // append and increment
             $('#items-container').append($newRow);
+                // Re-initialize select2 for new row
+            $newRow.find('.hs-code-select').select2({
+                placeholder: "Select HS Code",
+                allowClear: true,
+                width: '100%'
+            });
 
 
              // 6) if sale_type === "1", force the rate field to 18.00 + readonly
+            const $rateSelect = $newRow.find('select[name$="[rate]"]');
+
             if ($('#sale_type').val() === '1') {
-                $newRow
-                  .find('input[name$="[rate]"]')
-                  .val('18.00')
-                  .prop('readonly', true);
+                $rateSelect.find('option[value="18.00"]').remove();
+                $rateSelect.append('<option value="18.00">18%</option>');
             } else {
-                // ensure it's editable otherwise
-                $newRow
-                  .find('input[name$="[rate]"]')
-                  .prop('readonly', false);
+                $rateSelect.find('option[value="18.00"]').remove();
             }
 
+
+        
+
             itemIndex++;
+
+            if ($('input[name="invoice_type_group"]:checked').val() === 'Purchases') {
+                    toPurchases();
+            } else {
+                    toSales();
+            } 
+
         });
 
 
@@ -591,6 +720,7 @@
             // and after adding a new row, make sure total updates (new row has blank retail so sum unchanged)
             $('#add-item').off('click');
             $('#add-item').on('click', function() {
+                
                 // your existing clone logic here…
                   // clone the template
                 const $newRow = $templateRow.clone();
@@ -606,6 +736,9 @@
                     $(this).attr('name', newName);
                 });
 
+                 // Clear values
+                $newRow.find('input, select').val('');
+
                  // clear values & unlock rate by default
                 $newRow.find('input, select').each(function() {
                     $(this).val('');
@@ -620,22 +753,28 @@
                 // append and increment
                 $('#items-container').append($newRow);
 
+                $newRow.find('.hs-code-select').select2({
+                    placeholder: "Select HS Code",
+                    allowClear: true,
+                    width: '100%'
+                });
 
                  // 6) if sale_type === "1", force the rate field to 18.00 + readonly
-                if ($('#sale_type').val() === '1') {
-                    $newRow
-                      .find('input[name$="[rate]"]')
-                      .val('18.00')
-                      .prop('readonly', true);
-                } else {
-                    // ensure it's editable otherwise
-                    $newRow
-                      .find('input[name$="[rate]"]')
-                      .prop('readonly', false);
-                }
+                const $rateSelect = $newRow.find('select[name$="[rate]"]');
 
+                if ($('#sale_type').val() === '1') {
+                    $rateSelect.find('option[value="18.00"]').remove();
+                    $rateSelect.append('<option value="18.00">18%</option>');
+                } else {
+                    $rateSelect.find('option[value="18.00"]').remove();
+                }
                 itemIndex++;
-                updateTotalRetail();
+                if ($('input[name="invoice_type_group"]:checked').val() === 'Purchases') {
+                    toPurchases();
+                } else {
+                    toSales();
+                    updateTotalRetail();
+                } 
             });
 
 
@@ -646,6 +785,183 @@
             //     $(this).closest('.item-row').remove();
             // });
             });
+
+
+
+              // 0) Cache all the “purchase-only” snippets:
+        const tplSellerReg = `
+          <div class="col-md-4 purchase-field" data-pur="reg">
+            <label class="form-label">Seller Registration No.*</label>
+            <input type="text" name="sellar_ntn_cnic" class="form-control" required>
+          </div>`;
+        const tplSellerName = `
+          <div class="col-md-4 purchase-field" data-pur="name">
+            <label class="form-label">Seller Name*</label>
+            <input type="text" name="seller_name" class="form-control" required>
+          </div>`;
+        const tplPurchaseType = `
+          <div class="col-md-6 purchase-field" data-pur="type">
+            <label class="form-label">Purchase Type*</label>
+            <select id="purchase_type" name="purchase_type" class="form-select" required>
+              <option value=\"\">Select Purchase Type</option>
+              <option value=\"1\">Goods at standard rate (default)</option>
+            </select>
+          </div>`;
+        const tplValuePurchases = idx => `
+          <div class="col-md-4 purchase-field" data-pur="value">
+            <label class="form-label">Value of Purchases*</label>
+            <input type="number" step="0.01" name="items[${idx}][value_of_purchases]" class="form-control" required>
+          </div>`;
+        const tplSTAgent = idx => `
+          <div class="col-md-4 purchase-field" data-pur="st">
+            <label class="form-label">ST Withheld As WH Agent</label>
+            <input type="number" step="0.01" name="items[${idx}][st_withheld_as_wh_agent]" class="form-control" readonly>
+          </div>`;
+        const tplInputCredit = idx => `
+          <div class="col-md-4 purchase-field" data-pur="credit">
+            <label class="form-label">Input Credit Not Allowed</label>
+            <input type="number" step="0.01" name="items[${idx}][input_credit_not_allowed]" class="form-control">
+          </div>`;
+        const tplFedCharged = idx => `
+          <div class="col-md-4 purchase-field" data-pur="fed">
+            <label class="form-label">Fed Charged*</label>
+            <input type="number" step="0.01" name="items[${idx}][fed_charged]" value="0" class="form-control" required readonly>
+          </div>`;
+
+
+
+            // 1) Swapper functions
+            function toPurchases() {
+              // HEADER:
+              // 1a) Buyer Reg → hide
+              const $bReg = $('input[name="ntn_cnic"]').closest('.col-md-4');
+              $bReg.hide().find('input').prop('required', false);
+              if (!$bReg.next('.purchase-field[data-pur="reg"]').length) {
+                $bReg.after(tplSellerReg);
+              }
+          
+              // 1b) Buyer Name → hide
+              const $bName = $('input[name="buyer_seller_name"]').closest('.col-md-4');
+              $bName.hide().find('input').prop('required', false);
+              if (!$bName.next('.purchase-field[data-pur="name"]').length) {
+                $bName.after(tplSellerName);
+              }
+          
+              // 1c) Sale Type → hide
+              const $sType = $('#sale_type').closest('.col-md-6');
+              $sType.hide().find('select').prop('required', false);
+              if (!$sType.next('.purchase-field[data-pur="type"]').length) {
+                $sType.after(tplPurchaseType);
+              }
+          
+              // ITEMS: for each row swap the item‑specific fields
+              $('.item-row').each(function() {
+                const $row = $(this);
+                const idx = $row.data('index');
+            
+                // Value Excl → hide, insert Value of Purchases
+                const $val = $row.find('input[name$="[value_sales_excluding_st]"]')
+                                 .closest('.col-md-4');
+                $val.hide().find('input').prop('required', false);
+                if (!$val.next('.purchase-field[data-pur="value"]').length) {
+                  $val.after(tplValuePurchases(idx));
+                }
+            
+                // ST Withheld → hide, insert ST Agent
+                const $st = $row.find('input[name$="[st_withheld_at_source]"]')
+                                .closest('.col-md-4');
+                $st.hide();
+                if (!$st.next('.purchase-field[data-pur="st"]').length) {
+                  $st.after(tplSTAgent(idx));
+                }
+            
+                // Further Tax → hide, insert Input Credit
+                const $ft = $row.find('input[name$="[further_tax]"]').closest('.col-md-4');
+                $ft.hide();
+                if (!$ft.next('.purchase-field[data-pur="credit"]').length) {
+                  $ft.after(tplInputCredit(idx));
+                }
+            
+                // Total Values → hide, insert Fed Charged
+                const $tv = $row.find('input[name$="[total_values]"]').closest('.col-md-4');
+                $tv.hide();
+                if (!$tv.next('.purchase-field[data-pur="fed"]').length) {
+                  $tv.after(tplFedCharged(idx));
+                }
+            
+                // SRO/Schedule No → simply hide
+                $row.find('select[name$="[sro_schedule_no]"]').closest('.col-md-4').hide();
+            
+                // CVT → hide
+                $row.find('input[name$="[cvt]"]').closest('.col-md-4').hide();
+              });
+            }
+
+
+
+            function toSales() {
+                // HEADER: show original, remove purchase fields
+                $('input[name="ntn_cnic"]').closest('.col-md-4')
+                  .show().find('input').prop('required', true);
+                $('.purchase-field[data-pur="reg"]').remove();
+            
+                $('input[name="buyer_seller_name"]').closest('.col-md-4')
+                  .show().find('input').prop('required', true);
+                $('.purchase-field[data-pur="name"]').remove();
+            
+                $('#sale_type').closest('.col-md-6')
+                  .show().find('select').prop('required', true);
+                $('.purchase-field[data-pur="type"]').remove();
+            
+                // ITEMS: revert each row
+                $('.item-row').each(function() {
+                const $row = $(this);
+                // Value Excl
+                $row.find('input[name$="[value_sales_excluding_st]"]').closest('.col-md-4')
+                    .show().find('input').prop('required', true);
+                $row.find('.purchase-field[data-pur="value"]').remove();
+                
+                // ST Withheld
+                $row.find('input[name$="[st_withheld_at_source]"]').closest('.col-md-4').show();
+                $row.find('.purchase-field[data-pur="st"]').remove();
+                
+                // Further Tax
+                $row.find('input[name$="[further_tax]"]').closest('.col-md-4').show();
+                $row.find('.purchase-field[data-pur="credit"]').remove();
+                
+                // Total Values
+                $row.find('input[name$="[total_values]"]').closest('.col-md-4').show();
+                $row.find('.purchase-field[data-pur="fed"]').remove();
+                
+                // SRO/Schedule
+                $row.find('select[name$="[sro_schedule_no]"]').closest('.col-md-4').show();
+                
+                // CVT
+                $row.find('input[name$="[cvt]"]').closest('.col-md-4').show();
+              });
+            }
+
+
+
+             // 2) On radio change:
+            $('input[name="invoice_type_group"]').on('change', function() {
+              if ($(this).val() === 'Purchases') {
+                toPurchases();
+              } else {
+                toSales();
+              }
+            });
+
+
+
+        
+
     </script>
+
+
+
+
+<!-- Before closing </body> -->
+
 </body>
 </html>

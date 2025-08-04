@@ -46,6 +46,8 @@
     <meta charset="UTF-8">
     <title>@yield('title', 'FBR Portal')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" />
+
     <style>
         body {
             display: flex;
@@ -110,6 +112,19 @@
         <h2>FBR E-Invoice</h2>
         <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
         <a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') ? 'active' : '' }}">Invoices</a>
+      
+        <a class="nav-link {{ request()->is('provinces*') ? 'active' : '' }}" href="{{ route('provinces.index') }}">
+            <i class="bi bi-geo-alt"></i>Digital Invoicing - Provinces
+        </a>
+        <a class="nav-link {{ request()->is('hs_codes*') ? 'active' : '' }}" href="{{ route('hs_codes.index') }}">
+            <i class="bi bi-list-columns-reverse"></i> Digital Invoicing - Hs Codes
+        </a>
+        <a class="nav-link {{ request()->is('sales_type*') ? 'active' : '' }}" href="{{ route('sales_type.index') }}">
+            <i class="bi bi-list-columns-reverse"></i> Digital Invoicing - Sales Types
+        </a>
+        {{-- <a class="nav-link {{ request()->is('sro_schedule*') ? 'active' : '' }}" href="{{ route('sro_schedule.index') }}">
+            <i class="bi bi-list-columns-reverse"></i> Digital Invoicing - SRO Schedules
+        </a> --}}
         <a href="javascript:void(0)">User Management</a>
         <a href="javascript:void(0)">Settings</a>
     </div>
@@ -118,6 +133,7 @@
         <div class="header">
             {{-- <h3>@yield('title', 'Dashboard')</h3> --}}
             <h3 class="mt-4">@yield('page-title', 'Dashboard')</h3>
+            
             <form method="POST" action="{{ route('logout') }}" class="logout-form">
                 @csrf
                 <button type="submit">Logout</button>
@@ -126,6 +142,11 @@
 
         @yield('content')
     </div>
+
+
+   
+
+
 </body>
 </html>
 
