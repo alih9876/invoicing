@@ -125,6 +125,14 @@
         {{-- <a class="nav-link {{ request()->is('sro_schedule*') ? 'active' : '' }}" href="{{ route('sro_schedule.index') }}">
             <i class="bi bi-list-columns-reverse"></i> Digital Invoicing - SRO Schedules
         </a> --}}
+        <a class="nav-link {{ request()->is('rates*') ? 'active' : '' }}" href="{{ route('rates.index') }}">
+            <i class="bi bi-list-columns-reverse"></i> Digital Invoicing - ID Of The Rates
+        </a>
+
+        <a class="nav-link {{ request()->is('uom*') ? 'active' : '' }}" href="{{ route('uom.index') }}">
+            <i class="bi bi-list-columns-reverse"></i> Digital Invoicing - UOM
+        </a>
+
         <a href="javascript:void(0)">User Management</a>
         <a href="javascript:void(0)">Settings</a>
     </div>

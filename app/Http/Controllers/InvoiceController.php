@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\HSCode;
 use App\Models\Invoice;
+use App\Models\Province;
+use App\Models\SaleType;
 use App\Models\InvoiceItem;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +23,7 @@ class InvoiceController extends Controller
      // Show list page
     public function index()
     {
+      
       
         $invoices = Invoice::latest()->paginate(10);
         return view('invoices.index', compact('invoices'));
@@ -41,7 +44,9 @@ class InvoiceController extends Controller
         // }
       
         $hsCodes = HSCode::orderBy('id','ASC')->get();
-        return view('invoices.create',compact('hsCodes'));
+        $provinces = Province::orderBy('id','ASC')->get();
+        $saleTypes = SaleType::orderBy('id','ASC')->get();
+        return view('invoices.create',compact('hsCodes','provinces','saleTypes'));
     }
 
 

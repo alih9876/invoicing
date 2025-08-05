@@ -15,4 +15,11 @@ class SaleType extends Model
         'type_id',
         'Desc',
     ];
+
+
+     public function rates()
+    {
+        return $this->hasMany(Rate::class, 'sale_type_id', 'type_id');
+    }
+
 }

@@ -127,14 +127,10 @@
                                 <label class="form-label">Sale Origination Province Of Supplier*</label>
                                 <select name="sale_province" class="form-select" required>
                                     <option value="">Select Province</option>
-                                    <option value="AZAD JAMMU AND KASHMIR">AZAD JAMMU AND KASHMIR</option>
-                                    <option value="BALOCHISTAN">BALOCHISTAN</option>
-                                    <option value="CAPITAL TERRITORY">CAPITAL TERRITORY</option>
-                                    <option value="FATA/PATA">FATA/PATA</option>
-                                     <option value="PUNJAB">PUNJAB</option>
-                                      <option value="GILGIT BALTISTAN">GILGIT BALTISTAN</option>
-                                       <option value="KHYBER PAKHTUNKHWA">KHYBER PAKHTUNKHWA</option>
-                                        <option value="SINDH">SINDH</option>
+                                    @foreach($provinces as $key => $province)
+                                        <option value="{{ $province->Desc }}">{{ $province->Desc }}</option>
+                                    @endforeach
+                               
                                 </select>
                             </div>
                         </div>
@@ -149,7 +145,10 @@
                                 <label class="form-label">Sale Type*</label>
                                 <select id="sale_type" name="sale_type" class="form-select" required>
                                     <option value="">Select Sale Type</option>
-                                    <option value="1">{{__('Goods at standard rate (default)')}}</option>
+                                    @foreach($saleTypes as $key => $saleType)
+                                        <option value="{{ $saleType->Desc }}">{{ $saleType->Desc }}</option>
+                                    @endforeach
+                                    {{-- <option value="1">{{__('Goods at standard rate (default)')}}</option> --}}
                                 </select>
                             </div>
 
@@ -226,7 +225,7 @@
                                         <label class="form-label">UoM*</label>
                                         <select name="items[0][uom]" class="form-control">
                                             <option value=""> Select UOM </option>
-                                            <option value="U1000003">MT</option>
+                                            {{-- <option value="U1000003">MT</option>
                                             <option value="U1000005">SET</option>
                                             <option value="U1000006">KWH</option>
                                             <option value="U1000008">40KG</option>
@@ -255,7 +254,7 @@
                                             <option value="U1000085">Barrels</option>
                                             <option value="U1000087">Number</option>
                                             <option value="U1000004">Bill of lading</option>
-                                            <option value="U1000088">Others</option>
+                                            <option value="U1000088">Others</option> --}}
                                         </select>
                                       
                                     </div>
@@ -316,7 +315,7 @@
                                         <label class="form-label">SRO/Schedule No</label>
                                         <select name="items[0][sro_schedule_no]" class="form-control">
                                             <option value=""> Select SRO/Schedule No</option>
-                                            <option value="S1000012">FED 1st Schedule</option>
+                                            {{-- <option value="S1000012">FED 1st Schedule</option>
                                             <option value="S1000047">946(I)/2013</option>
                                             <option value="S1000055">572(I)/2014</option>
                                             <option value="S1000056">898(I)/2013</option>
@@ -402,13 +401,16 @@
                                             <option value="S1000449">297(I)/2023-Table-II</option>
                                             <option value="S1000450">297(I)/2023-Table-I</option>
                                             <option value="S1000451">8th Schedule Table I</option>
-                                            <option value="S1000452">ICTO Table I</option>
+                                            <option value="S1000452">ICTO Table I</option> --}}
                                         </select>
                                        
                                     </div>
                                     <div class="col-md-4">
-                                        <label class="form-label">CVT*</label>
-                                        <input type="number" step="0.01" name="items[0][cvt]" class="form-control" required>
+                                        <label class="form-label">Item Sr.No.</label>
+                                            <select name="items[0][item_sr_no]" class="form-control">
+                                                <option value=""> Select Item Sr.No.</option>
+                                            </select>
+                                        {{-- <input type="number" step="0.01" name="items[0][cvt]" class="form-control" required> --}}
                                     </div>
                                 </div>
 
@@ -891,9 +893,9 @@
             
                 // SRO/Schedule No → simply hide
                 $row.find('select[name$="[sro_schedule_no]"]').closest('.col-md-4').hide();
-            
+                $row.find('select[name$="[item_sr_no]"]').closest('.col-md-4').hide();
                 // CVT → hide
-                $row.find('input[name$="[cvt]"]').closest('.col-md-4').hide();
+                // $row.find('input[name$="[cvt]"]').closest('.col-md-4').hide();
               });
             }
 
@@ -935,9 +937,10 @@
                 
                 // SRO/Schedule
                 $row.find('select[name$="[sro_schedule_no]"]').closest('.col-md-4').show();
+                $row.find('select[name$="[item_sr_no]"]').closest('.col-md-4').show();
                 
                 // CVT
-                $row.find('input[name$="[cvt]"]').closest('.col-md-4').show();
+                // $row.find('input[name$="[cvt]"]').closest('.col-md-4').show();
               });
             }
 

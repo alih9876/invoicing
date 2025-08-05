@@ -7,6 +7,8 @@ use App\Http\Controllers\ProvinceController;
 use App\Http\Controllers\HsCodeController;
 use App\Http\Controllers\SaleTypeController;
 use App\Http\Controllers\SROScheduleController;
+use App\Http\Controllers\RateController;
+use App\Http\Controllers\UomController;
 
 
 use App\Http\Controllers\InvoiceController;
@@ -59,8 +61,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/sro_schedule', [SROScheduleController::class, 'index'])->name('sro_schedule.index');
     Route::post('/sro_schedule/sync', [SROScheduleController::class, 'sync'])->name('sro_schedule.sync');
 
+    Route::get('/rates', [RateController::class, 'index'])->name('rates.index');
+    Route::post('/rates/sync', [RateController::class, 'syncRates'])->name('rates.sync');
 
 
+    Route::get('/uom', [UomController::class, 'index'])->name('uom.index');
+    Route::post('/uom/sync', [UomController::class, 'syncUoms'])->name('uom.sync');
 
 
 });

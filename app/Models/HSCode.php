@@ -15,4 +15,10 @@ class HSCode extends Model
         'hs_code',
         'description',
     ];
+
+       public function uoms()
+    {
+        return $this->hasMany(Uom::class, 'hs_code_id', 'id');
+    }
+
 }
