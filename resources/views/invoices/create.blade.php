@@ -103,7 +103,15 @@
                             </div>
 
 
-                       
+
+                            
+                            <div class="col-md-4">
+                                <label class="form-label">Buyer Type*</label>
+                                <input type="text" name="buyer_type" class="form-control" required readonly>
+                            </div>   
+                        </div>
+
+                        <div class="row g-3 mt-2">
                              <div class="col-md-4">
                                 <label class="form-label">Invoice Type*</label>
                                 <select name="invoice_type" id="invoice_type_select" class="form-select" required>
@@ -112,18 +120,11 @@
                                         <option value="3">Debit Note</option>
                                 </select>
                             </div>
-
-                          
-
-                        
-                        </div>
-
-                        <div class="row g-3 mt-2">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label">Invoice Date*</label>
                                 <input type="date" name="invoice_date" class="form-control" required>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="form-label">Sale Origination Province Of Supplier*</label>
                                 <select name="sale_province" class="form-select" required>
                                     <option value="">Select Province</option>
@@ -146,9 +147,8 @@
                                 <select id="sale_type" name="sale_type" class="form-select" required>
                                     <option value="">Select Sale Type</option>
                                     @foreach($saleTypes as $key => $saleType)
-                                        <option value="{{ $saleType->Desc }}">{{ $saleType->Desc }}</option>
+                                        <option value="{{ $saleType->type_id }}">{{ $saleType->Desc }}</option>
                                     @endforeach
-                                    {{-- <option value="1">{{__('Goods at standard rate (default)')}}</option> --}}
                                 </select>
                             </div>
 
@@ -171,7 +171,7 @@
                                           <select name="items[0][hs_code]" class="form-select hs-code-select" required>
                                             <option value="">Select HS Code</option>
                                                 @foreach($hsCodes as $code => $hscode)
-                                                       <option value="{{ $hscode->hs_code }}">{{ $hscode->hs_code }} -- {{ $hscode->description }}</option>
+                                                       <option value="{{ $hscode->id }}">{{ $hscode->hs_code }} -- {{ $hscode->description }}</option>
                                                 @endforeach
                                             </select>
                                     
@@ -190,15 +190,6 @@
                                         <!-- Add other inputs here as needed -->
                                     </div>
                                 </div>
-
-                                {{-- <div class="row g-3">
-                                    <div class="col-md-12">
-                                        <label class="form-label">Product Code*</label>
-                                        <input readonly type="text" name="items[0][product_code]" value="" class="form-control">
-                                    </div>
-                                </div>
-                                <br> --}}
-
 
 
                                 <div class="row g-3">
@@ -225,36 +216,7 @@
                                         <label class="form-label">UoM*</label>
                                         <select name="items[0][uom]" class="form-control">
                                             <option value=""> Select UOM </option>
-                                            {{-- <option value="U1000003">MT</option>
-                                            <option value="U1000005">SET</option>
-                                            <option value="U1000006">KWH</option>
-                                            <option value="U1000008">40KG</option>
-                                            <option value="U1000009">Liter</option>
-                                            <option value="U1000011">Sq Yard</option>
-                                            <option value="U1000012">Bag</option>
-                                            <option value="U1000013">KG</option>
-                                            <option value="U1000046">MMBTU</option>
-                                            <option value="U1000048">Meter</option>
-                                            <option value="U1000053">Carat</option>
-                                            <option value="U1000055">Cubic Metre</option>
-                                            <option value="U1000057">Dozen</option>
-                                            <option value="U1000059">Gram</option>
-                                            <option value="U1000061">Gallon</option>
-                                            <option value="U1000063">Kilogram</option>
-                                            <option value="U1000065">Pound</option>
-                                            <option value="U1000067">Timber Logs</option>
-                                            <option value="U1000069">Pieces</option>
-                                            <option value="U1000071">Packs</option>
-                                            <option value="U1000073">Pair</option>
-                                            <option value="U1000075">Square Foot</option>
-                                            <option value="U1000077">Square Metre</option>
-                                            <option value="U1000079">Thousand Unit</option>
-                                            <option value="U1000081">Mega Watt</option>
-                                            <option value="U1000083">Foot</option>
-                                            <option value="U1000085">Barrels</option>
-                                            <option value="U1000087">Number</option>
-                                            <option value="U1000004">Bill of lading</option>
-                                            <option value="U1000088">Others</option> --}}
+                                         
                                         </select>
                                       
                                     </div>
@@ -315,93 +277,7 @@
                                         <label class="form-label">SRO/Schedule No</label>
                                         <select name="items[0][sro_schedule_no]" class="form-control">
                                             <option value=""> Select SRO/Schedule No</option>
-                                            {{-- <option value="S1000012">FED 1st Schedule</option>
-                                            <option value="S1000047">946(I)/2013</option>
-                                            <option value="S1000055">572(I)/2014</option>
-                                            <option value="S1000056">898(I)/2013</option>
-                                            <option value="S1000058">549(I)/2008</option>
-                                            <option value="S1000059">646(I)/2005</option>
-                                            <option value="S1000061">863(I)/2007</option>
-                                            <option value="S1000062">Zero Rated Elec.</option>
-                                            <option value="S1000063">Zero Rated Gas</option>
-                                            <option value="S1000065">Section 4(b)</option>
-                                            <option value="S1000066">670(I)/2013</option>
-                                            <option value="S1000067">1007(I)/2005</option>
-                                            <option value="S1000068">164(I)/2010</option>
-                                            <option value="S1000069">172(I)/2006</option>
-                                            <option value="S1000070">326(I)/2008</option>
-                                            <option value="S1000071">408(I)/2012</option>
-                                            <option value="S1000072">539(I)/2008</option>
-                                            <option value="S1000073">542(I)/2008</option>
-                                            <option value="S1000074">551(I)/2008</option>
-                                            <option value="S1000075">727(I)/2011</option>
-                                            <option value="S1000076">76(I)/2008</option>
-                                            <option value="S1000077">880(I)/2007</option>
-                                            <option value="S1000080">FED 3rd Schedule Table I</option>
-                                            <option value="S1000081">FED 3rd Schedule Table II</option>
-                                            <option value="S1000082">525(I)/2008</option>
-                                            <option value="S1000083">811(I)/2009</option>
-                                            <option value="S1000084">802(I)/2009</option>
-                                            <option value="S1000085">678(I)/2004</option>
-                                            <option value="S1000086">760(I)/2012</option>
-                                            <option value="S1000087">499(I)/2013</option>
-                                            <option value="S1000088">501(I)/2013</option>
-                                            <option value="S1000089">896(I)/2013</option>
-                                            <option value="S1000090">DTRE</option>
-                                            <option value="S1000095">342(I)/2002</option>
-                                            <option value="S1000096">188(I)/2015</option>
-                                            <option value="S1000100">213(I)/2013</option>
-                                            <option value="S1000106">327(I)/2008</option>
-                                            <option value="S1000107">484(I)/2015</option>
-                                            <option value="S1000118">1180(I)/2016</option>
-                                            <option value="S1000119">21(I)/2017</option>
-                                            <option value="S1000120">91(I)/2017</option>
-                                            <option value="S1000121">125(I)/2017</option>
-                                            <option value="S1000122">223(I)/2017</option>
-                                            <option value="S1000123">408(I)/2017</option>
-                                            <option value="S1000124">581(I)/2017</option>
-                                            <option value="S1000126">608(I)/2012</option>
-                                            <option value="S1000127">79(I)/2012</option>
-                                            <option value="S1000128">657(I)/2013</option>
-                                            <option value="S1000130">398(I)/2015</option>
-                                            <option value="S1000335">292(I)/2017</option>
-                                            <option value="S1000345">867(I)/2017</option>
-                                            <option value="S1000346">757(I)/2017</option>
-                                            <option value="S1000347">713(I)/2017</option>
-                                            <option value="S1000349">984(I)/2017</option>
-                                            <option value="S1000350">641(I)/2017</option>
-                                            <option value="S1000352">781(I)2018</option>
-                                            <option value="S1000353">777(I)2018</option>
-                                            <option value="S1000358">1167(I)/2018</option>
-                                            <option value="S1000359">1308(I)/2018</option>
-                                            <option value="S1000360">1125(I)/2011</option>
-                                            <option value="S1000362">253(I)/2019</option>
-                                            <option value="S1000371">8th Schedule Table II</option>
-                                            <option value="S1000383">6th Schedule Table I</option>
-                                            <option value="S1000384">6th Schedule Table II</option>
-                                            <option value="S1000387">5th Schedule</option>
-                                            <option value="S1000390">495(I)/2016</option>
-                                            <option value="S1000394">3rd Schedule</option>
-                                            <option value="S1000395">590(I)/2017</option>
-                                            <option value="S1000396">Section 49</option>
-                                            <option value="S1000397">587(I)/2017</option>
-                                            <option value="S1000398">237(I)/2020</option>
-                                            <option value="S1000399">6th Schedule Table III</option>
-                                            <option value="S1000404">1450(I)/2021</option>
-                                            <option value="S1000408">1579(1)/2021</option>
-                                            <option value="S1000412">1604(I)/2021</option>
-                                            <option value="S1000416">01(I)/2022</option>
-                                            <option value="S1000420">88(I)/2022</option>
-                                            <option value="S1000424">183(I)/2022</option>
-                                            <option value="S1000429">321(I)/2022</option>
-                                            <option value="S1000431">ICTO Table II</option>
-                                            <option value="S1000433">1212(I)/2018</option>
-                                            <option value="S1000441">1636(1)/2022</option>
-                                            <option value="S1000446">9th Schedule</option>
-                                            <option value="S1000449">297(I)/2023-Table-II</option>
-                                            <option value="S1000450">297(I)/2023-Table-I</option>
-                                            <option value="S1000451">8th Schedule Table I</option>
-                                            <option value="S1000452">ICTO Table I</option> --}}
+                                        
                                         </select>
                                        
                                     </div>
@@ -437,6 +313,41 @@
         $(document).ready(function() {
 
            
+
+            function fetchRegistrationType($input, type) {
+                const regNo = $input.val().trim();
+                if (!regNo) return;
+
+                $.ajax({
+                    url: '/get-registration-type',
+                    method: 'GET',
+                    data: {
+                        registration_no: regNo
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            if (type === 'buyer') {
+                                $('input[name="buyer_type"]').val(res.registration_type);
+                            } else if (type === 'seller') {
+                                $('input[name="seller_type"]').val(res.registration_type);
+                            }
+                        } else {
+                            alert(res.message || 'Failed to fetch registration type');
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while checking registration type.');
+                    }
+                });
+            }
+
+            $(document).on('blur', 'input[name="ntn_cnic"]', function () {
+                fetchRegistrationType($(this), 'buyer');
+            });
+            
+            $(document).on('blur', 'input[name="sellar_ntn_cnic"]', function () {
+                fetchRegistrationType($(this), 'seller');
+            });
 
             const $invoiceTypeSelect = $('#invoice_type_select');
 
@@ -496,40 +407,103 @@
             });
 
 
-             // 1) whenever sale_type changes, (de)activate all rate fields
-            $('#sale_type').on('change', function () {
-                const saleType = $(this).val();
-
+            function populateRateDropdowns(rates) {
                 $('.rate-select').each(function () {
-                    const $select = $(this);
+                    const $rateSelect = $(this);
+                    $rateSelect.empty().append('<option value="">Select Rate</option>');
                 
-                    if (saleType === '1') {
-                        // Remove if already exists (to avoid duplicates), then add
-                        $select.find('option[value="18.00"]').remove();
-                        $select.append('<option value="18.00">18%</option>');
-                    } else {
-                        // Clear and remove 18% if not applicable
-                        $select.val('');
-                        $select.find('option[value="18.00"]').remove();
+                    $.each(rates, function (i, rate) {
+                        $rateSelect.append(`<option value="${rate.rate_desc}">${rate.rate_desc}</option>`);
+                    });
+                });
+            }
+
+             // 1) whenever sale_type changes, (de)activate all rate fields
+            // $('#sale_type').on('change', function () {
+            //     const saleType = $(this).val();
+
+            //     $('.rate-select').each(function () {
+            //         const $select = $(this);
+                
+            //         if (saleType === '1') {
+            //             // Remove if already exists (to avoid duplicates), then add
+            //             $select.find('option[value="18.00"]').remove();
+            //             $select.append('<option value="18.00">18%</option>');
+            //         } else {
+            //             // Clear and remove 18% if not applicable
+            //             $select.val('');
+            //             $select.find('option[value="18.00"]').remove();
+            //         }
+                
+            //         // Make sure it's always enabled
+            //         $select.prop('disabled', false);
+            //     });
+            // });
+            $('#sale_type').on('change', function () {
+                const selectedType = $(this).val();
+
+                if (!selectedType) return;
+
+                $.ajax({
+                    url: '/get-rates-by-sale-type/' + encodeURIComponent(selectedType),
+                    method: 'GET',
+                    success: function (res) {
+                        if (res.success) {
+                            populateRateDropdowns(res.rates);
+                        } else {
+                            alert('No rates found for selected sale type.');
+                        }
+                    },
+                    error: function () {
+                        alert('Failed to fetch rates.');
                     }
-                
-                    // Make sure it's always enabled
-                    $select.prop('disabled', false);
                 });
             });
 
 
 
             // whenever any hs_code select changes (works for dynamic rows too)
-            $(document).on('change', 'select[name$="[hs_code]"]', function() {
-                // get the full “CODE--DESC” text
-                const fullText = $(this).find('option:selected').text().trim();
-                // find the row container
+            // $(document).on('change', 'select[name$="[hs_code]"]', function() {
+            //     // get the full “CODE--DESC” text
+            //     const fullText = $(this).find('option:selected').text().trim();
+            //     // find the row container
+            //     const $row = $(this).closest('.item-row');
+            //     // set its product_description input to that text
+            //     $row.find('input[name$="[product_description]"]')
+            //         .val(fullText);
+            //         // .prop('readonly', true);   // keep it read-only
+            // });
+
+            $(document).on('change', '.hs-code-select', function () {
                 const $row = $(this).closest('.item-row');
-                // set its product_description input to that text
+                const hsCodeId = $(this).val();
+                const fullText = $(this).find('option:selected').text().trim();
                 $row.find('input[name$="[product_description]"]')
                     .val(fullText);
-                    // .prop('readonly', true);   // keep it read-only
+
+                const $uomSelect = $row.find('select[name*="[uom]"]');
+                $uomSelect.empty().append('<option value="">Loading...</option>');
+
+                if (!hsCodeId) return;
+
+                $.ajax({
+                    url: '/get-uoms-by-hs-code/' + hsCodeId,
+                    method: 'GET',
+                    success: function (res) {
+                        $uomSelect.empty().append('<option value="">Select UOM</option>');
+                    
+                        if (res.success) {
+                            $.each(res.uoms, function (i, uom) {
+                                $uomSelect.append(`<option value="${uom.uom_id}">${uom.uom_desc}</option>`);
+                            });
+                        } else {
+                            $uomSelect.append('<option value="">No UOMs found</option>');
+                        }
+                    },
+                    error: function () {
+                        $uomSelect.empty().append('<option value="">Error loading UOMs</option>');
+                    }
+                });
             });
 
 
@@ -589,13 +563,28 @@
 
 
              // 6) if sale_type === "1", force the rate field to 18.00 + readonly
-            const $rateSelect = $newRow.find('select[name$="[rate]"]');
+            // const $rateSelect = $newRow.find('select[name$="[rate]"]');
 
-            if ($('#sale_type').val() === '1') {
-                $rateSelect.find('option[value="18.00"]').remove();
-                $rateSelect.append('<option value="18.00">18%</option>');
-            } else {
-                $rateSelect.find('option[value="18.00"]').remove();
+            // if ($('#sale_type').val() === '1') {
+            //     $rateSelect.find('option[value="18.00"]').remove();
+            //     $rateSelect.append('<option value="18.00">18%</option>');
+            // } else {
+            //     $rateSelect.find('option[value="18.00"]').remove();
+            // }
+            if ($('#sale_type').val()) {
+                $.ajax({
+                    url: '/get-rates-by-sale-type/' + encodeURIComponent($('#sale_type').val()),
+                    method: 'GET',
+                    success: function (res) {
+                        if (res.success) {
+                            // Only target new row's rate-select
+                            $newRow.find('.rate-select').empty().append('<option value="">Select Rate</option>');
+                            $.each(res.rates, function (i, rate) {
+                                $newRow.find('.rate-select').append(`<option value="${rate.rate_desc}">${rate.rate_desc}</option>`);
+                            });
+                        }
+                    }
+                });
             }
 
 
@@ -762,14 +751,31 @@
                 });
 
                  // 6) if sale_type === "1", force the rate field to 18.00 + readonly
-                const $rateSelect = $newRow.find('select[name$="[rate]"]');
+                // const $rateSelect = $newRow.find('select[name$="[rate]"]');
 
-                if ($('#sale_type').val() === '1') {
-                    $rateSelect.find('option[value="18.00"]').remove();
-                    $rateSelect.append('<option value="18.00">18%</option>');
-                } else {
-                    $rateSelect.find('option[value="18.00"]').remove();
+                // if ($('#sale_type').val() === '1') {
+                //     $rateSelect.find('option[value="18.00"]').remove();
+                //     $rateSelect.append('<option value="18.00">18%</option>');
+                // } else {
+                //     $rateSelect.find('option[value="18.00"]').remove();
+                // }
+
+                if ($('#sale_type').val()) {
+                    $.ajax({
+                        url: '/get-rates-by-sale-type/' + encodeURIComponent($('#sale_type').val()),
+                        method: 'GET',
+                        success: function (res) {
+                            if (res.success) {
+                                // Only target new row's rate-select
+                                $newRow.find('.rate-select').empty().append('<option value="">Select Rate</option>');
+                                $.each(res.rates, function (i, rate) {
+                                    $newRow.find('.rate-select').append(`<option value="${rate.rate_desc}">${rate.rate_desc}</option>`);
+                                });
+                            }
+                        }
+                    });
                 }
+
                 itemIndex++;
                 if ($('input[name="invoice_type_group"]:checked').val() === 'Purchases') {
                     toPurchases();
@@ -800,6 +806,11 @@
           <div class="col-md-4 purchase-field" data-pur="name">
             <label class="form-label">Seller Name*</label>
             <input type="text" name="seller_name" class="form-control" required>
+          </div>`;
+        const tplSellerType = `
+          <div class="col-md-4 purchase-field" data-pur="seller_type">
+            <label class="form-label">Seller Type*</label>
+            <input type="text" name="seller_type" class="form-control" required readonly>
           </div>`;
         const tplPurchaseType = `
           <div class="col-md-6 purchase-field" data-pur="type">
@@ -847,6 +858,13 @@
               $bName.hide().find('input').prop('required', false);
               if (!$bName.next('.purchase-field[data-pur="name"]').length) {
                 $bName.after(tplSellerName);
+              }
+
+              //Buyer Type → hide
+              const $bType = $('input[name="buyer_type"]').closest('.col-md-4');
+              $bType.hide().find('input').prop('required', false);
+              if (!$bType.next('.purchase-field[data-pur="seller_type"]').length) {
+                $bType.after(tplSellerType);
               }
           
               // 1c) Sale Type → hide
@@ -910,6 +928,13 @@
                 $('input[name="buyer_seller_name"]').closest('.col-md-4')
                   .show().find('input').prop('required', true);
                 $('.purchase-field[data-pur="name"]').remove();
+
+               $('input[name="buyer_type"]').closest('.col-md-4')
+                    .show()
+                    .find('input')
+                    .prop('required', true)
+                    .prop('readonly', true);
+                $('.purchase-field[data-pur="seller_type"]').remove();
             
                 $('#sale_type').closest('.col-md-6')
                   .show().find('select').prop('required', true);

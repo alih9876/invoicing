@@ -262,4 +262,91 @@ class InvoiceController extends Controller
     }
 
 
+
+
+    public function getRatesBySaleType($type_id)
+    {
+        $saleType = SaleType::where('type_id', $type_id)->with('rates')->first();
+
+        if (!$saleType) {
+            return response()->json(['success' => false, 'rates' => []]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'rates' => $saleType->rates->map(function($rate) {
+                return [
+                    'rate_value' => $rate->rate_value,
+                    'rate_desc'  => $rate->rate_desc,
+                ];
+            }),
+        ]);
+    }
+
+
+
+    public function getUomsByHsCode($id)
+    {
+        $hsCode = HSCode::with('uoms')->find($id);
+
+        if (!$hsCode) {
+            return response()->json(['success' => false, 'uoms' => []]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'uoms' => $hsCode->uoms->map(function($uom) {
+                return [
+                    'uom_id' => $uom->uom_id,
+                    'uom_desc' => $uom->uom_desc,
+                ];
+            }),
+        ]);
+    }
+
+
+
+
+    public function getRegistrationType(Request $request)
+    {
+      
+        $registrationNo = $request->query('registration_no');
+        
+        if (!$registrationNo) {
+            return response()->json(['success' => false, 'message' => 'Registration number is required']);
+        }
+    
+        $token = env('FBR_SECRET_KEY'); // Sandbox token
+        $url = "https://gw.fbr.gov.pk/dist/v1/Get_Reg_Type";
+        $payload = json_encode(['Registration_No' => $registrationNo]);
+    
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $token
+        ]);
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+    
+        $response = curl_exec($ch);
+        $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+       
+        if ($httpcode !== 200 || !$response) {
+            return response()->json(['success' => false, 'message' => 'FBR API request failed']);
+        }
+    
+        $data = json_decode($response, true);
+        if (!isset($data['REGISTRATION_TYPE'])) {
+            return response()->json(['success' => false, 'message' => 'Invalid response from FBR']);
+        }
+    
+        return response()->json([
+            'success' => true,
+            'registration_type' => $data['REGISTRATION_TYPE']
+        ]);
+    }
+
+
 }
