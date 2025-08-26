@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use App\Models\HSCode;
 use App\Models\Invoice;
 use App\Models\Province;
 use App\Models\SaleType;
+use App\Models\Rate;
+use App\Models\Uom;
+use Carbon\Carbon;
 use App\Models\InvoiceItem;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
 class InvoiceController extends Controller
@@ -53,63 +58,96 @@ class InvoiceController extends Controller
       public function store(Request $request)
     {
       
-       
-        $request->validate([
-            'invoice_type' => 'required|in:1,2,3,4',
-            'ntn_cnic' => 'required|string',
-            'buyer_seller_name' => 'required|string',
-            'destination_address' => 'required|string',
-            'sale_type' => 'required|integer',
-            'total_retail_price' => 'required|numeric',
-            'invoice_date' => 'required|date',
-
-            // 'bpos_id' => 'required|string',
-            // 'total_sales_tax_applicable' => 'nullable|numeric',
-            // 'total_st_withheld_at_source' => 'nullable|numeric',
-            // 'total_extra_tax' => 'nullable|numeric',
-            // 'total_fed_payable' => 'nullable|numeric',
-            // 'total_withheld_income_tax' => 'nullable|numeric',
-            // 'total_cvt' => 'nullable|numeric',
-            // 'distributor_ntn_cnic' => 'nullable|string',
-            // 'distributor_name' => 'nullable|string',
-
-            
-            'items' => 'required|array',
-            'items.*.hs_code' => 'required|string',
-            'items.*.product_code' => 'required|string',
-            'items.*.product_description' => 'required|string',
-            'items.*.rate' => 'required|numeric',
-            'items.*.uom' => 'required|string',
-            'items.*.quantity' => 'required|numeric',
-            'items.*.value_sales_excluding_st' => 'required|numeric',
-            'items.*.sales_tax_applicable' => 'required|numeric',
-            'items.*.retail_price' => 'required|numeric',
-            'items.*.st_withheld_at_source' => 'nullable|numeric',
-            'items.*.extra_tax' => 'nullable|numeric',
-            'items.*.further_tax' => 'nullable|numeric',
-            'items.*.sro_schedule_no' => 'nullable|string',
-            'items.*.total_values' => 'required|numeric',
-            'items.*.cvt' => 'nullable|numeric',
-            // 'items.*.fed_payable' => 'nullable|numeric',
+        $invoiceTypeGroup = $request->input('invoice_type_group');
+    
+        if($invoiceTypeGroup == 'Sales'){
+            $request->validate([
+                'invoice_type' => 'required|in:1,2,3,4',
+                'ntn_cnic' => 'required|string',
+                'buyer_seller_name' => 'required|string',
+                'buyer_type' => 'required|string',
+                'destination_address' => 'required|string',
+                'sale_province' => 'required|string',
+                'sale_type' => 'required|numeric',
+                'total_retail_price' => 'required|numeric',
+                'invoice_date' => 'required|date',
+                'items' => 'required|array',
+                'items.*.hs_code' => 'required|numeric',
+                'items.*.product_description' => 'required|string',
+                'items.*.rate' => 'required|numeric',
+                'items.*.uom' => 'required|numeric',
+                'items.*.quantity' => 'required|numeric',
+                'items.*.value_sales_excluding_st' => 'required|numeric',
+                'items.*.sales_tax_applicable' => 'required|numeric',
+                'items.*.retail_price' => 'required|numeric',
+                'items.*.st_withheld_at_source' => 'nullable|numeric',
+                'items.*.extra_tax' => 'nullable|numeric',
+                'items.*.further_tax' => 'nullable|numeric',
+                'items.*.sro_schedule_no' => 'nullable|numeric',
+                'items.*.total_values' => 'required|numeric',
+                'items.*.item_sr_no' => 'nullable|numeric',
            
-            // 'items.*.wh_it_1' => 'nullable|numeric',
-            // 'items.*.wh_it_2' => 'nullable|numeric',
-            // 'items.*.wh_it_section_1' => 'nullable|string',
-            // 'items.*.wh_it_section_2' => 'nullable|string',
+            ]);
+        }
+        else{
+            $request->validate([
+                'invoice_type' => 'required|in:1,2,3,4',
+                'sellar_ntn_cnic' => 'required|string',
+                'seller_name' => 'required|string',
+                'seller_type' => 'required|string',
+                'purchase_type' => 'required|numeric',
+                'destination_address' => 'required|string',
+                'sale_province' => 'required|string',
+                'total_retail_price' => 'required|numeric',
+                'invoice_date' => 'required|date',
+                'items' => 'required|array',
+                'items.*.hs_code' => 'required|numeric',
+                'items.*.product_description' => 'required|string',
+                'items.*.rate' => 'required|numeric',
+                'items.*.uom' => 'required|numeric',
+                'items.*.quantity' => 'required|numeric',
+                'items.*.value_sales_excluding_st' => 'required|numeric',
+                'items.*.sales_tax_applicable' => 'required|numeric',
+                'items.*.retail_price' => 'required|numeric',
+                'items.*.st_withheld_at_source' => 'nullable|numeric',
+                'items.*.extra_tax' => 'nullable|numeric',
+                'items.*.further_tax' => 'nullable|numeric',
+                'items.*.sro_schedule_no' => 'nullable|numeric',
+                'items.*.total_values' => 'required|numeric',
+                'items.*.item_sr_no' => 'nullable|numeric',
            
-        ]);
-
+            ]);
+        }
+    
+        
         
       
         DB::beginTransaction();
 
         try {
+               
+            $currentYear = now()->format('y'); // e.g., '25' for 2025
+              // Find the last invoice number that matches current year like CT/INV/25/%
+            $latestInvoice = Invoice::where('invoice_no', 'like', "CT/INV/{$currentYear}/%")
+                ->orderByDesc('id')
+                ->first();
+
+                 // Extract last increment (e.g., 01, 02, etc.)
+            if ($latestInvoice && preg_match('/CT\/INV\/' . $currentYear . '\/(\d+)/', $latestInvoice->invoice_no, $matches)) {
+                $lastIncrement = (int)$matches[1];
+            } else {
+                $lastIncrement = 0;
+            }
         
+            $newIncrement = str_pad($lastIncrement + 1, 2, '0', STR_PAD_LEFT);
+            $invoiceNo = "CT/INV/{$currentYear}/{$newIncrement}";
             
                // Create invoice
+               
             $invoice = Invoice::create($request->only([
                 // 'bpos_id',
                 'invoice_type',
+                'invoice_type_group',
                 'invoice_date',
                 'ntn_cnic',
                 'buyer_seller_name',
@@ -117,30 +155,60 @@ class InvoiceController extends Controller
                 'sale_province',
                 'sale_type',
                 'total_retail_price',
-                //    'total_sales_tax_applicable',
-                // 'total_st_withheld_at_source',
-                // 'total_extra_tax',
-                // 'total_fed_payable',
-                // 'total_withheld_income_tax',
-                // 'total_cvt',
-                // 'distributor_ntn_cnic',
-                // 'distributor_name'
             ]));
 
-             
+            if($invoiceTypeGroup == 'Sales'){
+                $invoice->buyer_seller_type = $request->buyer_type;
+                $invoice->ntn_cnic = $request->ntn_cnic;
+                $invoice->buyer_seller_name = $request->buyer_seller_name;
+                $invoice->buyer_seller_name = $request->buyer_seller_name;
+                $getSaleType = SaleType::where('type_id',$request->sale_type)->first();
+                if($getSaleType){
+                    $SaleTypeID = $getSaleType->id;
+                    $SaleTypeName = $getSaleType->Desc;
+                }
+                else{
+                    $SaleTypeID = 0;
+                    $SaleTypeName = '';
+                }
+                $invoice->invoice_no = $invoiceNo;
+                $invoice->sale_type = $SaleTypeID;
+                $invoice->save();
+            }
+            else{
+                $invoice->buyer_seller_type = $request->seller_type;
+                $invoice->ntn_cnic = $request->sellar_ntn_cnic;
+                $invoice->buyer_seller_name = $request->seller_name;
+                $getPurchaseType = SaleType::where('type_id',$request->purchase_type)->first();
+                if($getPurchaseType){
+                    $PurchaseTypeID = $getPurchaseType->id;
+                    $PurchaseTypeName = $getPurchaseType->Desc;
+                }
+                else{
+                    $PurchaseTypeID = 0;
+                    $PurchaseTypeName = '';
+                }
+                $invoice->invoice_no = $invoiceNo;
+                $invoice->sale_type = $PurchaseTypeID;
+                $invoice->save();
+            }
+
+         
+           
             $invoiceID = $invoice->id;
             // Create invoice items
             foreach ($request->items as $item) {
                 $invoice->invoice_items()->create($item);
             }
-
-           
+          
+        
             // Prepare API data
             $apiData = $this->prepareApiData($invoice);
+            dd($apiData);
             // Submit to FBR API
             $apiResponse = $this->submitToFbr($apiData);
            
-             
+              
             if ($apiResponse['status'] === 200) {
                 $getInvoice = Invoice::where('id',$invoiceID)->first();
                 $getInvoice->status = 1;
@@ -181,8 +249,9 @@ class InvoiceController extends Controller
 
      private function submitToFbr(array $data)
     {
-        $url = 'https://esp.fbr.gov.pk:8244/DigitalInvoicing/v1/PostInvoiceData_v1';
-        $token = '07eabd29-fb34-3a2a-ab73-1ff4eb282aef'; // Sandbox token
+        $url = 'https://gw.fbr.gov.pk/di_data/v1/di/postinvoicedata_sb';
+        // $token = '07eabd29-fb34-3a2a-ab73-1ff4eb282aef'; // Sandbox token
+         $token = env('FBR_SECRET_KEY'); // Sandbox token
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -199,7 +268,8 @@ class InvoiceController extends Controller
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-
+      
+      
         return [
             'status' => $httpCode,
             'response' => json_decode($response, true)
@@ -216,49 +286,177 @@ class InvoiceController extends Controller
       private function prepareApiData(Invoice $invoice)
     {
         
-        return [
-            'bposId' => $invoice->bpos_id,
-            'invoiceType' => (string)$invoice->invoice_type,
-            // 'invoiceDate' => $invoice->invoice_date->format('Y-m-d'),
-             'invoiceDate' => $invoice->invoice_date,
-            'ntN_CNIC' => $invoice->ntn_cnic,
-            'buyerSellerName' => $invoice->buyer_seller_name,
-            'destinationAddress' => $invoice->destination_address,
-            'saleType' => $invoice->sale_type,
-            'totalSalesTaxApplicable' => $invoice->total_sales_tax_applicable,
-            'totalRetailPrice' => $invoice->total_retail_price,
-            'totalSTWithheldAtSource' => $invoice->total_st_withheld_at_source,
-            'totalExtraTax' => $invoice->total_extra_tax,
-            'totalFEDPayable' => $invoice->total_fed_payable,
-            'totalWithheldIncomeTax' => $invoice->total_withheld_income_tax,
-            'totalCVT' => $invoice->total_cvt,
-            'distributor_NTN_CNIC' => $invoice->distributor_ntn_cnic,
-            'distributorName' => $invoice->distributor_name,
-            'invoiceItemDetails' => $invoice->invoice_items->map(function ($item) {
-                return [
-                    'hscode' => $item->hs_code,
-                    'productCode' => $item->product_code,
-                    'productDescription' => $item->product_description,
-                    'rate' => $item->rate,
-                    'uoM' => $item->uom,
-                    'quantity' => $item->quantity,
-                    'valueSalesExcludingST' => $item->value_sales_excluding_st,
-                    'salesTaxApplicable' => $item->sales_tax_applicable,
-                    'retailPrice' => $item->retail_price,
-                    'stWithheldAtSource' => $item->st_withheld_at_source,
-                    'extraTax' => $item->extra_tax,
-                    'furtherTax' => $item->further_tax,
-                    'sroScheduleNo' => $item->sro_schedule_no,
-                    'fedPayable' => $item->fed_payable,
-                    'cvt' => $item->cvt,
-                    'whiT_1' => $item->wh_it_1,
-                    'whiT_2' => $item->wh_it_2,
-                    'whiT_Section_1' => $item->wh_it_section_1,
-                    'whiT_Section_2' => $item->wh_it_section_2,
-                    'totalValues' => $item->total_values
-                ];
-            })->toArray()
-        ];
+     
+        if($invoice->invoice_type == 2){
+            $invoiceType = 'Sale Invoice';
+        }
+        else if($invoice->invoice_type == 3){
+            $invoiceType = 'Debit Note';
+        }
+        else if($invoice->invoice_type == 1){
+            $invoiceType = 'Purchase Invoice';
+        }
+        else if($invoice->invoice_type == 4){
+            $invoiceType = 'Credit Note';
+        }
+
+        if($invoice->invoice_type_group == 'Sales'){
+            $sellerNTNCNIC = settings('sellar_ntn');
+            $sellerBusinessName = settings('sellar_name');
+            $sellerProvince = settings('sellar_address');
+            $sellerAddress = settings('sellar_province');
+            $buyerNTNCNIC = $invoice->ntn_cnic;
+            $buyerBusinessName = $invoice->buyer_seller_name;
+            $buyerProvince = $invoice->sale_province;
+            $buyerAddress = $invoice->destination_address;
+        }
+        else{
+            $sellerNTNCNIC = $invoice->ntn_cnic;
+            $sellerBusinessName = $invoice->buyer_seller_name;
+            $sellerProvince = $invoice->sale_province;
+            $sellerAddress = $invoice->destination_address;
+            $buyerNTNCNIC = settings('buyer_ntn');
+            $buyerBusinessName = settings('buyer_name');
+            $buyerProvince = settings('buyer_province');
+            $buyerAddress = settings('buyer_address');
+        }
+        $getSaleType = SaleType::where('id',$invoice->sale_type)->first();
+        if($getSaleType){
+            $SaleTypeData = $getSaleType->Desc;
+        }
+        else{
+            $SaleTypeData = '';
+        }
+     
+        if($invoice->invoice_type_group == 'Sales'){
+            return [
+                'invoiceType' => $invoiceType,
+                // 'invoiceDate' => $invoice->invoice_date->format('Y-m-d'),
+                'invoiceDate' => $invoice->invoice_date,
+                'sellerNTNCNIC' => $sellerNTNCNIC,
+                'sellerBusinessName' => $sellerBusinessName,
+                'sellerProvince' => $sellerProvince,
+                'sellerAddress' => $sellerAddress,
+                'buyerNTNCNIC' => $buyerNTNCNIC,
+                'buyerBusinessName' => $buyerBusinessName,
+                'buyerProvince' => $buyerProvince,
+                'buyerAddress' => $buyerAddress,
+                'buyerRegistrationType' => ucfirst(strtolower($invoice->buyer_seller_type)),
+                'invoiceRefNo' => "",
+                "scenarioId"=> "SN001",
+                'items' => $invoice->invoice_items->map(function ($item) use ($SaleTypeData) {
+                    $getHsCode = HSCode::where('id',$item->hs_code)->first();
+                    if($getHsCode){
+                        $HSCode = $getHsCode->hs_code;
+                    }
+                    else{
+                        $HSCode = "";
+                    }
+
+                    $getRate = Rate::where('id',(int)$item->rate)->first();
+                    if($getRate){
+                        $Rate = $getRate->rate_desc;
+                    }
+                    else{
+                        $Rate = "";
+                    }
+
+
+                    $getUom = Uom::where('uom_id',$item->uom)->first();
+                    if($getUom){
+                        $Uom = $getUom->uom_desc;
+                    }
+                    else{
+                        $Uom = "";
+                    }
+                     
+                    return [
+                        'hsCode' => $HSCode,
+                        'productDescription' => $item->product_description,
+                        'rate' => $Rate,
+                        'uoM' => $Uom,
+                        'quantity' => number_format($item->quantity, 4),
+                        'totalValues' => $item->total_values,
+                        'valueSalesExcludingST' => $item->value_sales_excluding_st,
+                        'fixedNotifiedValueOrRetailPrice' => $item->retail_price,
+                        'salesTaxApplicable' => $item->sales_tax_applicable,
+                        'salesTaxWithheldAtSource' => $item->st_withheld_at_source ?? 0.00,
+                        'extraTax' => $item->extra_tax ?? 0.00,
+                        'furtherTax' => $item->further_tax ?? 0.00,
+                        'sroScheduleNo' => $item->sro_schedule_no ?? "",
+                        'fedPayable' => $item->fed_payable ?? 0.00,
+                        'discount' => 0.00,
+                        'saleType' => $SaleTypeData,
+                        'sroItemSerialNo' => ""
+                    ];
+                })->toArray()
+            ];
+        }
+        else{
+             return [
+                'invoiceType' => $invoiceType,
+                // 'invoiceDate' => $invoice->invoice_date->format('Y-m-d'),
+                'invoiceDate' => $invoice->invoice_date,
+                'sellerNTNCNIC' => $sellerNTNCNIC,
+                'sellerBusinessName' => $sellerBusinessName,
+                'sellerProvince' => $sellerProvince,
+                'sellerAddress' => $sellerAddress,
+                'buyerNTNCNIC' => $buyerNTNCNIC,
+                'buyerBusinessName' => $buyerBusinessName,
+                'buyerProvince' => $buyerProvince,
+                'buyerAddress' => $buyerAddress,
+                'sellarRegistrationType' => $invoice->buyer_seller_type,
+                'invoiceRefNo' => "",
+                "scenarioId"=> "SN001",
+                'items' => $invoice->invoice_items->map(function ($item) use ($SaleTypeData) {
+                    $getHsCode = HSCode::where('id',$item->hs_code)->first();
+                    if($getHsCode){
+                        $HSCode = $getHsCode->hs_code;
+                    }
+                    else{
+                        $HSCode = "";
+                    }
+
+                    $getRate = Rate::where('id',(int)$item->rate)->first();
+                    if($getRate){
+                        $Rate = $getRate->rate_desc;
+                    }
+                    else{
+                        $Rate = "";
+                    }
+
+
+                    $getUom = Uom::where('uom_id',$item->uom)->first();
+                    if($getUom){
+                        $Uom = $getUom->uom_desc;
+                    }
+                    else{
+                        $Uom = "";
+                    }
+
+                   return [
+                        'hsCode' => $HSCode,
+                        'productDescription' => $item->product_description,
+                        'rate' => $Rate,
+                        'uoM' => $Uom,
+                        'quantity' => number_format($item->quantity, 4),
+                        'totalValues' => $item->total_values,
+                        'valueSalesExcludingST' => $item->value_sales_excluding_st,
+                        'fixedNotifiedValueOrRetailPrice' => $item->retail_price,
+                        'salesTaxApplicable' => $item->sales_tax_applicable,
+                        'salesTaxWithheldAtSource' => $item->st_withheld_at_source ?? 0.00,
+                        'extraTax' => $item->extra_tax ?? 0.00,
+                        'furtherTax' => $item->further_tax ?? 0.00,
+                        'sroScheduleNo' => $item->sro_schedule_no ?? "",
+                        'fedPayable' => $item->fed_payable ?? 0.00,
+                        'discount' => 0.00,
+                        'saleType' => $SaleTypeData,
+                        'sroItemSerialNo' => ""
+                    ];
+                })->toArray()
+            ];
+        }
+    
     }
 
 
@@ -276,6 +474,7 @@ class InvoiceController extends Controller
             'success' => true,
             'rates' => $saleType->rates->map(function($rate) {
                 return [
+                    'id' => $rate->id,
                     'rate_value' => $rate->rate_value,
                     'rate_desc'  => $rate->rate_desc,
                 ];
@@ -310,6 +509,7 @@ class InvoiceController extends Controller
     public function getRegistrationType(Request $request)
     {
       
+      
         $registrationNo = $request->query('registration_no');
         
         if (!$registrationNo) {
@@ -320,32 +520,71 @@ class InvoiceController extends Controller
         $url = "https://gw.fbr.gov.pk/dist/v1/Get_Reg_Type";
         $payload = json_encode(['Registration_No' => $registrationNo]);
     
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $token
-        ]);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-    
-        $response = curl_exec($ch);
-        $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
        
-        if ($httpcode !== 200 || !$response) {
-            return response()->json(['success' => false, 'message' => 'FBR API request failed']);
-        }
-    
-        $data = json_decode($response, true);
-        if (!isset($data['REGISTRATION_TYPE'])) {
-            return response()->json(['success' => false, 'message' => 'Invalid response from FBR']);
-        }
-    
-        return response()->json([
-            'success' => true,
-            'registration_type' => $data['REGISTRATION_TYPE']
+        // 3. Make GET request with query parameter
+        $response = Http::withHeaders([
+            'Content-Type'  => 'application/json',
+            'Authorization' => 'Bearer ' . $token,
+        ])->get($url, [
+            'Registration_No' => $registrationNo,
         ]);
+
+         // 4. Check for HTTP errors
+        if ($response->failed()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'FBR API request failed',
+                'status'  => $response->status(),
+                'body'    => $response->body(),
+            ], 502);
+        }
+
+
+         // 5. Decode & validate
+        $data = $response->json();
+        if (!isset($data['REGISTRATION_TYPE'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid response from FBR',
+                'body'    => $data,
+            ], 502);
+        }
+
+
+        // 6. Return success
+        return response()->json([
+            'success'           => true,
+            'registration_type' => $data['REGISTRATION_TYPE'],
+        ]);
+
+        
+     
+        // $ch = curl_init($url);
+        // curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        // curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        //     'Content-Type: application/json',
+        //     'Authorization: Bearer ' . $token
+        // ]);
+        // curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
+        // curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+    
+        // $response = curl_exec($ch);
+        // $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        // curl_close($ch);
+       
+        // if ($httpcode !== 200 || !$response) {
+        //     return response()->json(['success' => false, 'message' => 'FBR API request failed']);
+        // }
+    
+        // $data = json_decode($response, true);
+        // if (!isset($data['REGISTRATION_TYPE'])) {
+        //     return response()->json(['success' => false, 'message' => 'Invalid response from FBR']);
+        // }
+    
+        // return response()->json([
+        //     'success' => true,
+        //     'registration_type' => $data['REGISTRATION_TYPE']
+        // ]);
     }
 
 

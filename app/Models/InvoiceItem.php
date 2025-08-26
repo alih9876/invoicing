@@ -10,7 +10,7 @@ class InvoiceItem extends Model
       protected $fillable = [
         'invoice_id',
         'hs_code',
-        'product_code',
+        // 'product_code',
         'product_description',
         'rate',
         'uom',
@@ -30,6 +30,11 @@ class InvoiceItem extends Model
         'wh_it_section_2',
         'total_values',
         'cvt',
+         'item_sr_no',
+          'value_of_purchases',
+           'st_withheld_as_wh_agent',
+            'input_credit_not_allowed',
+             'fed_charged',
     ];
 
     

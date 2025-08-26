@@ -9,7 +9,7 @@ use App\Http\Controllers\SaleTypeController;
 use App\Http\Controllers\SROScheduleController;
 use App\Http\Controllers\RateController;
 use App\Http\Controllers\UomController;
-
+use App\Http\Controllers\SettingsController;
 
 use App\Http\Controllers\InvoiceController;
 
@@ -72,6 +72,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/get-rates-by-sale-type/{type_id}', [InvoiceController::class, 'getRatesBySaleType']);
     Route::get('/get-uoms-by-hs-code/{id}', [InvoiceController::class, 'getUomsByHsCode']);
     Route::get('/get-registration-type', [InvoiceController::class, 'getRegistrationType']);
+
+
+
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
 
 
 });

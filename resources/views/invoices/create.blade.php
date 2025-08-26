@@ -116,7 +116,7 @@
                                 <label class="form-label">Invoice Type*</label>
                                 <select name="invoice_type" id="invoice_type_select" class="form-select" required>
                                         <option value="">Select Type</option>
-                                        <option value="2">Sales Invoice</option>
+                                        <option value="2">Sale Invoice</option>
                                         <option value="3">Debit Note</option>
                                 </select>
                             </div>
@@ -179,7 +179,7 @@
                                 </div>
                                 <br>
 
-                                <div id="item-template" class="d-none">
+                                {{-- <div id="item-template" class="d-none">
                                     <div class="item-row" data-index="__INDEX__">
                                         <select name="items[__INDEX__][hs_code]" class="form-select hs-code-select" required>
                                             <option value="">Select HS Code</option>
@@ -189,7 +189,7 @@
                                         </select>
                                         <!-- Add other inputs here as needed -->
                                     </div>
-                                </div>
+                                </div> --}}
 
 
                                 <div class="row g-3">
@@ -352,7 +352,7 @@
             const $invoiceTypeSelect = $('#invoice_type_select');
 
             const salesOptions = [
-                { value: '2', text: 'Sales Invoice' },
+                { value: '2', text: 'Sale Invoice' },
                 { value: '3', text: 'Debit Note' }
             ];
 
@@ -413,7 +413,9 @@
                     $rateSelect.empty().append('<option value="">Select Rate</option>');
                 
                     $.each(rates, function (i, rate) {
-                        $rateSelect.append(`<option value="${rate.rate_desc}">${rate.rate_desc}</option>`);
+                        // $rateSelect.append(`<option value="${rate.rate_desc}">${rate.rate_desc}</option>`);
+                        // $rateSelect.append(`<option value="${rate.rate_value}">${rate.rate_desc}</option>`);
+                        $rateSelect.append(`<option value="${rate.id}">${rate.rate_value}</option>`);
                     });
                 });
             }
@@ -580,7 +582,7 @@
                             // Only target new row's rate-select
                             $newRow.find('.rate-select').empty().append('<option value="">Select Rate</option>');
                             $.each(res.rates, function (i, rate) {
-                                $newRow.find('.rate-select').append(`<option value="${rate.rate_desc}">${rate.rate_desc}</option>`);
+                                $newRow.find('.rate-select').append(`<option value="${rate.id}">${rate.rate_value}</option>`);
                             });
                         }
                     }
@@ -633,27 +635,29 @@
 
 
 
-            $(document).on('input change', 'input[name$="[value_sales_excluding_st]"], input[name$="[rate]"]', function() {
-                const $row      = $(this).closest('.item-row');
-                const valueExcl = parseFloat($row.find('input[name$="[value_sales_excluding_st]"]').val()) || 0;
-                const rate      = parseFloat($row.find('input[name$="[rate]"]').val()) || 0;
+        $(document).on('input change', 'input[name$="[value_sales_excluding_st]"], select[name$="[rate]"]', function () {
+            const $row = $(this).closest('.item-row');
+            const valueExcl = parseFloat($row.find('input[name$="[value_sales_excluding_st]"]').val()) || 0;
+            // const rate = parseFloat($row.find('select[name$="[rate]"]').val()) || 0;
+            const $rateSelect = $row.find('select[name$="[rate]"]');
+            const rateText = $rateSelect.find('option:selected').text().trim();
 
-                // CORRECT tax calculation (value * rate / 100)
-                const salesTax = rate > 0
-                    ? parseFloat((valueExcl * rate / 100).toFixed(2))
-                    : 0;
+            const rate = parseFloat(rateText.match(/[\d.]+/)) || 0;
 
-                // Retail = value + tax
-                const retail = parseFloat((valueExcl + salesTax).toFixed(2));
-
-                // populate back into row
-                $row.find('input[name$="[sales_tax_applicable]"]')
-                    .val(salesTax.toFixed(2));
-                $row.find('input[name$="[retail_price]"]')
-                    .val(retail.toFixed(2))
-                    .prop('readonly', true);
-            });
-
+        
+         
+            // Calculate tax
+            // const salesTax = rate > 0 ? parseFloat((valueExcl * rate / 100).toFixed(2)) : 0;
+            const salesTax = rateText > 0 ? parseFloat((valueExcl * rateText / 100).toFixed(2)) : 0;
+            // Calculate retail price
+            const retail = parseFloat((valueExcl + salesTax).toFixed(2));
+        
+            // Populate calculated values
+            $row.find('input[name$="[sales_tax_applicable]"]').val(salesTax.toFixed(2));
+            $row.find('input[name$="[retail_price]"]').val(retail.toFixed(2)).prop('readonly', true);
+        
+            updateTotalRetail();
+        });
 
 
 
@@ -670,30 +674,29 @@
 
 
 
-            // Extend your existing 'Value Excl. ST → Sales Tax & Retail Price' listener:
-            $(document).off('input change', 'input[name$="[value_sales_excluding_st]"], input[name$="[rate]"]') // remove old
-        $(document).on('input change', 'input[name$="[value_sales_excluding_st]"], input[name$="[rate]"]', function() {
-                const $row      = $(this).closest('.item-row');
-                const valueExcl = parseFloat($row.find('input[name$="[value_sales_excluding_st]"]').val()) || 0;
-                const rate      = parseFloat($row.find('input[name$="[rate]"]').val()) || 0;
+        $(document).off('input change', 'input[name$="[value_sales_excluding_st]"], select[name$="[rate]"]');
+        $(document).on('input change', 'input[name$="[value_sales_excluding_st]"], select[name$="[rate]"]', function () {
+            const $row = $(this).closest('.item-row');
+            const valueExcl = parseFloat($row.find('input[name$="[value_sales_excluding_st]"]').val()) || 0;
+            // const rate = parseFloat($row.find('select[name$="[rate]"]').val()) || 0;
+            const $rateSelect = $row.find('select[name$="[rate]"]');
+            const rateText = $rateSelect.find('option:selected').text().trim();
 
-                // CORRECT tax calculation (value * rate / 100)
-                const salesTax = rate > 0
-                    ? parseFloat((valueExcl * rate / 100).toFixed(2))
-                    : 0;
+            const rate = parseFloat(rateText.match(/[\d.]+/)) || 0;
 
-                // Retail = value + tax
-                const retail = parseFloat((valueExcl + salesTax).toFixed(2));
-
-                // populate back into row
-                $row.find('input[name$="[sales_tax_applicable]"]')
-                    .val(salesTax.toFixed(2));
-                $row.find('input[name$="[retail_price]"]')
-                    .val(retail.toFixed(2))
-                    .prop('readonly', true);
-             updateTotalRetail();
+           
+            // Calculate tax
+            // const salesTax = rate > 0 ? parseFloat((valueExcl * rate / 100).toFixed(2)) : 0;
+            const salesTax = rateText > 0 ? parseFloat((valueExcl * rateText / 100).toFixed(2)) : 0;
+            // Calculate retail price
+            const retail = parseFloat((valueExcl + salesTax).toFixed(2));
+        
+            // Populate calculated values
+            $row.find('input[name$="[sales_tax_applicable]"]').val(salesTax.toFixed(2));
+            $row.find('input[name$="[retail_price]"]').val(retail.toFixed(2)).prop('readonly', true);
+        
+            updateTotalRetail();
         });
-
 
 
 
@@ -769,7 +772,7 @@
                                 // Only target new row's rate-select
                                 $newRow.find('.rate-select').empty().append('<option value="">Select Rate</option>');
                                 $.each(res.rates, function (i, rate) {
-                                    $newRow.find('.rate-select').append(`<option value="${rate.rate_desc}">${rate.rate_desc}</option>`);
+                                    $newRow.find('.rate-select').append(`<option value="${rate.id}">${rate.rate_value}</option>`);
                                 });
                             }
                         }
