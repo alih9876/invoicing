@@ -12,6 +12,7 @@ use App\Http\Controllers\UomController;
 use App\Http\Controllers\SettingsController;
 
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\HomeController;
 
 
 // Public routes
