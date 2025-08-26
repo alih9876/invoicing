@@ -67,8 +67,7 @@ Route::middleware('auth')->group(function () {
 
 
     Route::get('/uom', [UomController::class, 'index'])->name('uom.index');
-    Route::post('/uom/sync', [UomController::class, 'syncUoms'])->name('uom.sync');
-
+  
 
     Route::get('/get-rates-by-sale-type/{type_id}', [InvoiceController::class, 'getRatesBySaleType']);
     Route::get('/get-uoms-by-hs-code/{id}', [InvoiceController::class, 'getUomsByHsCode']);
