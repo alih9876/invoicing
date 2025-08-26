@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('page-title', 'Invoices')
+
 @section('content')
 <div class="container">
     <h1>FBR Invoices</h1>
@@ -29,18 +31,18 @@
     <table class="table table-bordered">
       <thead>
         <tr>
-        <th>Sr No.</th>
-        <th>Invoice Type</th>
-        <th>Invoice Date</th>
-        <th>Destination Address</th>
-        <th>Sale Type</th>
+        <th>INVOICE #.</th>
+        <th>INVOICE TYPE</th>
+        <th>ISSUE DATE</th>
+        <th>TOTAL</th>
         <th>Status</th>
         </tr>
       </thead>
       <tbody>
         @foreach($invoices as $key=> $inv)
           <tr>
-            <td>{{$key + 1}}</td>
+            {{-- <td>{{$key + 1}}</td> --}}
+             <td>{{'INV-'.$inv->id}}</td>
             @php
                 if($inv->invoice_type == 1){
                     $invoiceType = 'Purchase';
@@ -57,20 +59,21 @@
             @endphp
             <td>{{ 
                 $invoiceType;
-             }}</td>
+             }}
+             </td>
             <td>{{ $inv->invoice_date }}</td>
-            <td>{{ $inv->destination_address }}</td>
-            <td>{{ $inv->sale_type }}</td>
-
-         
-
-            <td> 
+            <td>{{ 'PKR '.$inv->total_retail_price }}</td>
+              <td> 
                 @if($inv->status == 1)
                     <span class="badge bg-success">Success</span>
                 @else
                     <span class="badge bg-warning text-dark">Pending</span>
                 @endif
             </td>
+
+         
+
+         
           </tr>
         @endforeach
       </tbody>

@@ -3,52 +3,78 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\HSCode;
 use App\Models\Invoice;
+use App\Models\Province;
+use App\Models\SaleType;
 use App\Models\InvoiceItem;
+use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 class InvoiceController extends Controller
 {
-     public function __construct()
+    private $excel;
+
+    function __construct(Excel $excel)
     {
-        $this->middleware('auth');
+        $this->excel=$excel;
     }
 
-    
      // Show list page
     public function index()
     {
+      
+      
         $invoices = Invoice::latest()->paginate(10);
         return view('invoices.index', compact('invoices'));
     }
 
-    public function create()
+    public function create(Excel $excel)
     {
-        return view('invoices.create');
+        // $allRows = Excel::toArray(null, storage_path('app/HS_Codes_List.xlsx'))[0];
+        //   // Remove the header row
+        // $dataRows = array_slice($allRows, 1);
+       
+        // // Build HS Code => Description array
+        // $hsCodes = [];
+        // foreach ($dataRows as $row) {
+        //     if (!empty($row[0]) && !empty($row[1])) {
+        //         $hsCodes[trim($row[0])] = trim($row[1]);
+        //     }
+        // }
+      
+        $hsCodes = HSCode::orderBy('id','ASC')->get();
+        $provinces = Province::orderBy('id','ASC')->get();
+        $saleTypes = SaleType::orderBy('id','ASC')->get();
+        return view('invoices.create',compact('hsCodes','provinces','saleTypes'));
     }
 
 
       public function store(Request $request)
     {
       
+       
         $request->validate([
             'invoice_type' => 'required|in:1,2,3,4',
             'ntn_cnic' => 'required|string',
             'buyer_seller_name' => 'required|string',
             'destination_address' => 'required|string',
             'sale_type' => 'required|integer',
-            'total_sales_tax_applicable' => 'nullable|numeric',
             'total_retail_price' => 'required|numeric',
-            'total_st_withheld_at_source' => 'nullable|numeric',
-            'total_extra_tax' => 'nullable|numeric',
-            'total_fed_payable' => 'nullable|numeric',
-            'total_withheld_income_tax' => 'nullable|numeric',
-            'total_cvt' => 'nullable|numeric',
-            'distributor_ntn_cnic' => 'nullable|string',
-            'distributor_name' => 'nullable|string',
             'invoice_date' => 'required|date',
-            'bpos_id' => 'required|string',
+
+            // 'bpos_id' => 'required|string',
+            // 'total_sales_tax_applicable' => 'nullable|numeric',
+            // 'total_st_withheld_at_source' => 'nullable|numeric',
+            // 'total_extra_tax' => 'nullable|numeric',
+            // 'total_fed_payable' => 'nullable|numeric',
+            // 'total_withheld_income_tax' => 'nullable|numeric',
+            // 'total_cvt' => 'nullable|numeric',
+            // 'distributor_ntn_cnic' => 'nullable|string',
+            // 'distributor_name' => 'nullable|string',
+
+            
             'items' => 'required|array',
             'items.*.hs_code' => 'required|string',
             'items.*.product_code' => 'required|string',
@@ -63,16 +89,19 @@ class InvoiceController extends Controller
             'items.*.extra_tax' => 'nullable|numeric',
             'items.*.further_tax' => 'nullable|numeric',
             'items.*.sro_schedule_no' => 'nullable|string',
-            'items.*.fed_payable' => 'nullable|numeric',
-            'items.*.cvt' => 'nullable|numeric',
-            'items.*.wh_it_1' => 'nullable|numeric',
-            'items.*.wh_it_2' => 'nullable|numeric',
-            'items.*.wh_it_section_1' => 'nullable|string',
-            'items.*.wh_it_section_2' => 'nullable|string',
             'items.*.total_values' => 'required|numeric',
+            'items.*.cvt' => 'nullable|numeric',
+            // 'items.*.fed_payable' => 'nullable|numeric',
+           
+            // 'items.*.wh_it_1' => 'nullable|numeric',
+            // 'items.*.wh_it_2' => 'nullable|numeric',
+            // 'items.*.wh_it_section_1' => 'nullable|string',
+            // 'items.*.wh_it_section_2' => 'nullable|string',
+           
         ]);
 
         
+      
         DB::beginTransaction();
 
         try {
@@ -80,24 +109,26 @@ class InvoiceController extends Controller
             
                // Create invoice
             $invoice = Invoice::create($request->only([
-                'bpos_id',
+                // 'bpos_id',
                 'invoice_type',
                 'invoice_date',
                 'ntn_cnic',
                 'buyer_seller_name',
                 'destination_address',
+                'sale_province',
                 'sale_type',
-                'total_sales_tax_applicable',
                 'total_retail_price',
-                'total_st_withheld_at_source',
-                'total_extra_tax',
-                'total_fed_payable',
-                'total_withheld_income_tax',
-                'total_cvt',
-                'distributor_ntn_cnic',
-                'distributor_name'
+                //    'total_sales_tax_applicable',
+                // 'total_st_withheld_at_source',
+                // 'total_extra_tax',
+                // 'total_fed_payable',
+                // 'total_withheld_income_tax',
+                // 'total_cvt',
+                // 'distributor_ntn_cnic',
+                // 'distributor_name'
             ]));
 
+             
             $invoiceID = $invoice->id;
             // Create invoice items
             foreach ($request->items as $item) {
@@ -107,10 +138,10 @@ class InvoiceController extends Controller
            
             // Prepare API data
             $apiData = $this->prepareApiData($invoice);
-          
             // Submit to FBR API
             $apiResponse = $this->submitToFbr($apiData);
            
+             
             if ($apiResponse['status'] === 200) {
                 $getInvoice = Invoice::where('id',$invoiceID)->first();
                 $getInvoice->status = 1;
@@ -194,7 +225,7 @@ class InvoiceController extends Controller
             'ntN_CNIC' => $invoice->ntn_cnic,
             'buyerSellerName' => $invoice->buyer_seller_name,
             'destinationAddress' => $invoice->destination_address,
-            'salerype' => $invoice->sale_type,
+            'saleType' => $invoice->sale_type,
             'totalSalesTaxApplicable' => $invoice->total_sales_tax_applicable,
             'totalRetailPrice' => $invoice->total_retail_price,
             'totalSTWithheldAtSource' => $invoice->total_st_withheld_at_source,
@@ -212,7 +243,7 @@ class InvoiceController extends Controller
                     'rate' => $item->rate,
                     'uoM' => $item->uom,
                     'quantity' => $item->quantity,
-                    'valuesSalesExcludingST' => $item->value_sales_excluding_st,
+                    'valueSalesExcludingST' => $item->value_sales_excluding_st,
                     'salesTaxApplicable' => $item->sales_tax_applicable,
                     'retailPrice' => $item->retail_price,
                     'stWithheldAtSource' => $item->st_withheld_at_source,
