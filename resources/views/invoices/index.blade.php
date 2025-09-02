@@ -36,6 +36,7 @@
         <th>ISSUE DATE</th>
         <th>TOTAL</th>
         <th>Status</th>
+        <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -72,6 +73,12 @@
             </td>
 
          
+            <td>
+                 @if($inv->status != 1)
+                    <a href="{{route('invoices.view_detail',['id'=> $inv->id])}}" class="btn-btn primary">View</a>
+                 @endif
+
+            </td>
 
          
           </tr>

@@ -61,6 +61,9 @@
                 <form method="POST" action="{{ route('invoices.store') }}">
                     @csrf
 
+
+                    <input type="hidden" name="sellar_cnic_in_sale" id ="sellar_cnic_in_sale" value="{{settings('sellar_ntn')}}">
+                    <input type="hidden" name="buyer_cnic_in_purchase" id ="buyer_cnic_in_purchase" value="{{settings('buyer_ntn')}}">
                     
                             {{-- <div class="col-md-3">
                                 <label class="form-label">BPOS ID</label>
@@ -90,14 +93,14 @@
 
                         <h3>Invoice Information</h3>
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label">Buyer Registration No.*</label>
-                                <input type="text" name="ntn_cnic" class="form-control" required>
+                                <input type="number" name="ntn_cnic" class="form-control" required>
                             </div>
 
                           
 
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label">Buyer Name*</label>
                                 <input type="text" name="buyer_seller_name" class="form-control" required>
                             </div>
@@ -105,10 +108,15 @@
 
 
                             
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label">Buyer Type*</label>
                                 <input type="text" name="buyer_type" class="form-control" required readonly>
-                            </div>   
+                            </div>
+                             
+                            <div class="col-md-3">
+                                <label class="form-label">Buyer Status*</label>
+                                <input type="text" name="buyer_status" class="form-control" required readonly>
+                            </div>    
                         </div>
 
                         <div class="row g-3 mt-2">
@@ -311,6 +319,8 @@
 
     <script>
         $(document).ready(function() {
+            var sellar_cnic_in_sale = $('input[name="sellar_cnic_in_sale"]').val()
+            var buyer_cnic_in_purchase = $('input[name="buyer_cnic_in_purchase"]').val()
 
            
 
@@ -341,12 +351,54 @@
                 });
             }
 
+
+              function fetchStatusType($input, type) {
+                const regNo = $input.val().trim();
+                if (!regNo) return;
+
+                $.ajax({
+                    url: '/get-status-type',
+                    method: 'GET',
+                    data: {
+                        registration_no: regNo
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            if (type === 'buyer') {
+                                $('input[name="buyer_status"]').val(res.status);
+                            } else if (type === 'seller') {
+                                $('input[name="seller_status"]').val(res.status);
+                            }
+                        } else {
+                            alert(res.message || 'Failed to fetch status');
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while checking status.');
+                    }
+                });
+            }
+
             $(document).on('blur', 'input[name="ntn_cnic"]', function () {
+                if(sellar_cnic_in_sale == $(this).val()){
+                    alert('Entered Buyer CNIC Same as Sellar CNIC. Self Invoices Not Allowed');
+                    $(this).val('');
+                    return;
+                }
                 fetchRegistrationType($(this), 'buyer');
+                fetchStatusType($(this), 'buyer');
+               
             });
             
             $(document).on('blur', 'input[name="sellar_ntn_cnic"]', function () {
+                if(buyer_cnic_in_purchase == $(this).val()){
+                    alert('Entered Sellar CNIC Same as Buyer CNIC. Self Invoices Not Allowed');
+                    $(this).val('');
+                    return;
+                }
                 fetchRegistrationType($(this), 'seller');
+                fetchStatusType($(this), 'seller');
+               
             });
 
             const $invoiceTypeSelect = $('#invoice_type_select');
@@ -801,19 +853,25 @@
 
               // 0) Cache all the “purchase-only” snippets:
         const tplSellerReg = `
-          <div class="col-md-4 purchase-field" data-pur="reg">
+          <div class="col-md-3 purchase-field" data-pur="reg">
             <label class="form-label">Seller Registration No.*</label>
-            <input type="text" name="sellar_ntn_cnic" class="form-control" required>
+            <input type="number" name="sellar_ntn_cnic" class="form-control" required>
           </div>`;
         const tplSellerName = `
-          <div class="col-md-4 purchase-field" data-pur="name">
+          <div class="col-md-3 purchase-field" data-pur="name">
             <label class="form-label">Seller Name*</label>
             <input type="text" name="seller_name" class="form-control" required>
           </div>`;
         const tplSellerType = `
-          <div class="col-md-4 purchase-field" data-pur="seller_type">
+          <div class="col-md-3 purchase-field" data-pur="seller_type">
             <label class="form-label">Seller Type*</label>
             <input type="text" name="seller_type" class="form-control" required readonly>
+          </div>`;
+
+        const tplSellerStatus = `
+          <div class="col-md-3 purchase-field" data-pur="seller_status">
+            <label class="form-label">Seller Status*</label>
+            <input type="text" name="seller_status" class="form-control" required readonly>
           </div>`;
         const tplPurchaseType = `
           <div class="col-md-6 purchase-field" data-pur="type">
@@ -850,26 +908,34 @@
             function toPurchases() {
               // HEADER:
               // 1a) Buyer Reg → hide
-              const $bReg = $('input[name="ntn_cnic"]').closest('.col-md-4');
+              const $bReg = $('input[name="ntn_cnic"]').closest('.col-md-3');
               $bReg.hide().find('input').prop('required', false);
               if (!$bReg.next('.purchase-field[data-pur="reg"]').length) {
                 $bReg.after(tplSellerReg);
               }
           
               // 1b) Buyer Name → hide
-              const $bName = $('input[name="buyer_seller_name"]').closest('.col-md-4');
+              const $bName = $('input[name="buyer_seller_name"]').closest('.col-md-3');
               $bName.hide().find('input').prop('required', false);
               if (!$bName.next('.purchase-field[data-pur="name"]').length) {
                 $bName.after(tplSellerName);
               }
 
               //Buyer Type → hide
-              const $bType = $('input[name="buyer_type"]').closest('.col-md-4');
+              const $bType = $('input[name="buyer_type"]').closest('.col-md-3');
               $bType.hide().find('input').prop('required', false);
               if (!$bType.next('.purchase-field[data-pur="seller_type"]').length) {
                 $bType.after(tplSellerType);
               }
           
+
+              //Buyer Status → hide
+              const $bStatus = $('input[name="buyer_status"]').closest('.col-md-3');
+              $bStatus.hide().find('input').prop('required', false);
+              if (!$bStatus.next('.purchase-field[data-pur="seller_status"]').length) {
+                $bStatus.after(tplSellerStatus);
+              }
+
               // 1c) Sale Type → hide
               const $sType = $('#sale_type').closest('.col-md-6');
               $sType.hide().find('select').prop('required', false);
@@ -924,21 +990,29 @@
 
             function toSales() {
                 // HEADER: show original, remove purchase fields
-                $('input[name="ntn_cnic"]').closest('.col-md-4')
+                $('input[name="ntn_cnic"]').closest('.col-md-3')
                   .show().find('input').prop('required', true);
                 $('.purchase-field[data-pur="reg"]').remove();
             
-                $('input[name="buyer_seller_name"]').closest('.col-md-4')
+                $('input[name="buyer_seller_name"]').closest('.col-md-3')
                   .show().find('input').prop('required', true);
                 $('.purchase-field[data-pur="name"]').remove();
 
-               $('input[name="buyer_type"]').closest('.col-md-4')
+               $('input[name="buyer_type"]').closest('.col-md-3')
                     .show()
                     .find('input')
                     .prop('required', true)
                     .prop('readonly', true);
                 $('.purchase-field[data-pur="seller_type"]').remove();
             
+
+                $('input[name="buyer_status"]').closest('.col-md-3')
+                    .show()
+                    .find('input')
+                    .prop('required', true)
+                    .prop('readonly', true);
+                $('.purchase-field[data-pur="seller_status"]').remove();
+
                 $('#sale_type').closest('.col-md-6')
                   .show().find('select').prop('required', true);
                 $('.purchase-field[data-pur="type"]').remove();
@@ -977,6 +1051,7 @@
              // 2) On radio change:
             $('input[name="invoice_type_group"]').on('change', function() {
               if ($(this).val() === 'Purchases') {
+               
                 toPurchases();
               } else {
                 toSales();

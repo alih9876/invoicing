@@ -33,6 +33,34 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+ // 👇 Add this secure route
+Route::get('/run-queue', function () {
+    // Run queue worker for 1 job only (then exit)
+    \Illuminate\Support\Facades\Artisan::call('queue:work', [
+        '--once' => true,           // Process only 1 job
+        '--timeout' => 60,          // Max 60 sec per job
+        '--sleep' => 3,             // Wait 3 sec if queue empty
+        '--tries' => 3,             // Retry failed jobs 3 times
+        '--queue' => 'default',     // Specify queue
+    ]);
+    $output = \Illuminate\Support\Facades\Artisan::output();
+    \Log::info('Queue run via web:', ['output' => $output]);
+    return response()->json([
+        'message' => 'Queue worker ran once.',
+        'output' => $output,
+    ]);
+})->name('queue.run');
+
+
+
+Route::get('/sync-uoms-now', function () {
+   
+    // Dispatch the job to the queue
+    \App\Jobs\UomsJob::dispatch();
+
+    return response()->json(['status' => 'UOM sync job queued']);
+});
+
 
 
 Route::middleware('auth')->group(function () {
@@ -42,6 +70,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+     Route::get('/invoices/view_detail/{id}', [InvoiceController::class, 'viewDetail'])->name('invoices.view_detail');
     Route::post('/invoices_store', [InvoiceController::class, 'store'])->name('invoices.store');
 
     Route::get('hs-codes/upload', [DashboardController::class, 'showUploadForm'])->name('hs_codes.upload');
@@ -72,6 +101,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/get-rates-by-sale-type/{type_id}', [InvoiceController::class, 'getRatesBySaleType']);
     Route::get('/get-uoms-by-hs-code/{id}', [InvoiceController::class, 'getUomsByHsCode']);
     Route::get('/get-registration-type', [InvoiceController::class, 'getRegistrationType']);
+    Route::get('/get-status-type', [InvoiceController::class, 'getStatusType']);
 
 
 

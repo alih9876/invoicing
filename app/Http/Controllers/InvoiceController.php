@@ -205,10 +205,12 @@ class InvoiceController extends Controller
         
             // Prepare API data
             $apiData = $this->prepareApiData($invoice);
-            dd($apiData);
+          
+            // dd(json_encode($apiData));
             // Submit to FBR API
             $apiResponse = $this->submitToFbr($apiData);
-           
+            
+                dd($apiResponse);
               
             if ($apiResponse['status'] === 200) {
                 $getInvoice = Invoice::where('id',$invoiceID)->first();
@@ -253,26 +255,30 @@ class InvoiceController extends Controller
         $url = 'https://gw.fbr.gov.pk/di_data/v1/di/postinvoicedata_sb';
         // $token = '07eabd29-fb34-3a2a-ab73-1ff4eb282aef'; // Sandbox token
          $token = env('FBR_SECRET_KEY'); // Sandbox token
-
+     
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
-            'Authorization: Bearer ' . $token
+            'Authorization: Bearer ' . $token,
+            // 'Accept: application/json'
         ]);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_VERBOSE, true);
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
         curl_close($ch);
-      
       
         return [
             'status' => $httpCode,
+            'response_in_json' => $response,
             'response' => json_decode($response, true)
         ];
     }
@@ -304,8 +310,8 @@ class InvoiceController extends Controller
         if($invoice->invoice_type_group == 'Sales'){
             $sellerNTNCNIC = settings('sellar_ntn');
             $sellerBusinessName = settings('sellar_name');
-            $sellerProvince = settings('sellar_address');
-            $sellerAddress = settings('sellar_province');
+            $sellerProvince = settings('sellar_province');
+            $sellerAddress = settings('sellar_address');
             $buyerNTNCNIC = $invoice->ntn_cnic;
             $buyerBusinessName = $invoice->buyer_seller_name;
             $buyerProvince = $invoice->sale_province;
@@ -371,22 +377,41 @@ class InvoiceController extends Controller
                         $Uom = "";
                     }
                      
+                    // return [
+                    //     'hsCode' => $HSCode,
+                    //     'productDescription' => $item->product_description,
+                    //     'rate' => $Rate,
+                    //     'uoM' => $Uom,
+                    //     'quantity' => number_format($item->quantity, 4),
+                    //     'totalValues' => $item->total_values,
+                    //     'valueSalesExcludingST' => $item->value_sales_excluding_st,
+                    //     'fixedNotifiedValueOrRetailPrice' => $item->retail_price,
+                    //     'salesTaxApplicable' => $item->sales_tax_applicable,
+                    //     'salesTaxWithheldAtSource' => $item->st_withheld_at_source ?? 0.00,
+                    //     'extraTax' => $item->extra_tax ?? 0.00,
+                    //     'furtherTax' => $item->further_tax ?? 0.00,
+                    //     'sroScheduleNo' => $item->sro_schedule_no ?? "",
+                    //     'fedPayable' => $item->fed_payable ?? 0.00,
+                    //     'discount' => 0.00,
+                    //     'saleType' => $SaleTypeData,
+                    //     'sroItemSerialNo' => ""
+                    // ];
                     return [
                         'hsCode' => $HSCode,
                         'productDescription' => $item->product_description,
                         'rate' => $Rate,
                         'uoM' => $Uom,
-                        'quantity' => number_format($item->quantity, 4),
-                        'totalValues' => $item->total_values,
-                        'valueSalesExcludingST' => $item->value_sales_excluding_st,
-                        'fixedNotifiedValueOrRetailPrice' => $item->retail_price,
-                        'salesTaxApplicable' => $item->sales_tax_applicable,
-                        'salesTaxWithheldAtSource' => $item->st_withheld_at_source ?? 0.00,
-                        'extraTax' => $item->extra_tax ?? 0.00,
-                        'furtherTax' => $item->further_tax ?? 0.00,
+                        'quantity' => (int)$item->quantity,
+                        'totalValues' => (int)$item->total_values,
+                        'valueSalesExcludingST' => (int)$item->value_sales_excluding_st,
+                        'fixedNotifiedValueOrRetailPrice' => (int)$item->retail_price,
+                        'salesTaxApplicable' => (int)$item->sales_tax_applicable,
+                        'salesTaxWithheldAtSource' => (int)$item->st_withheld_at_source ?? 0,
+                        'extraTax' => (int)$item->extra_tax ?? 0,
+                        'furtherTax' => (int)$item->further_tax ?? 0,
                         'sroScheduleNo' => $item->sro_schedule_no ?? "",
-                        'fedPayable' => $item->fed_payable ?? 0.00,
-                        'discount' => 0.00,
+                        'fedPayable' => (int)$item->fed_payable ?? 0,
+                        'discount' => 0,
                         'saleType' => $SaleTypeData,
                         'sroItemSerialNo' => ""
                     ];
@@ -435,22 +460,41 @@ class InvoiceController extends Controller
                         $Uom = "";
                     }
 
-                   return [
+                // return [
+                //         'hsCode' => $HSCode,
+                //         'productDescription' => $item->product_description,
+                //         'rate' => $Rate,
+                //         'uoM' => $Uom,
+                //         'quantity' => number_format($item->quantity, 4),
+                //         'totalValues' => $item->total_values,
+                //         'valueSalesExcludingST' => $item->value_sales_excluding_st,
+                //         'fixedNotifiedValueOrRetailPrice' => $item->retail_price,
+                //         'salesTaxApplicable' => $item->sales_tax_applicable,
+                //         'salesTaxWithheldAtSource' => $item->st_withheld_at_source ?? 0.00,
+                //         'extraTax' => $item->extra_tax ?? 0.00,
+                //         'furtherTax' => $item->further_tax ?? 0.00,
+                //         'sroScheduleNo' => $item->sro_schedule_no ?? "",
+                //         'fedPayable' => $item->fed_payable ?? 0.00,
+                //         'discount' => 0.00,
+                //         'saleType' => $SaleTypeData,
+                //         'sroItemSerialNo' => ""
+                // ];
+                    return [
                         'hsCode' => $HSCode,
                         'productDescription' => $item->product_description,
                         'rate' => $Rate,
                         'uoM' => $Uom,
-                        'quantity' => number_format($item->quantity, 4),
-                        'totalValues' => $item->total_values,
-                        'valueSalesExcludingST' => $item->value_sales_excluding_st,
-                        'fixedNotifiedValueOrRetailPrice' => $item->retail_price,
-                        'salesTaxApplicable' => $item->sales_tax_applicable,
-                        'salesTaxWithheldAtSource' => $item->st_withheld_at_source ?? 0.00,
-                        'extraTax' => $item->extra_tax ?? 0.00,
-                        'furtherTax' => $item->further_tax ?? 0.00,
+                        'quantity' => (int)$item->quantity,
+                        'totalValues' => (int)$item->total_values,
+                        'valueSalesExcludingST' => (int)$item->value_sales_excluding_st,
+                        'fixedNotifiedValueOrRetailPrice' => (int)$item->retail_price,
+                        'salesTaxApplicable' => (int)$item->sales_tax_applicable,
+                        'salesTaxWithheldAtSource' => (int)$item->st_withheld_at_source ?? 0,
+                        'extraTax' => (int)$item->extra_tax ?? 0,
+                        'furtherTax' => (int)$item->further_tax ?? 0,
                         'sroScheduleNo' => $item->sro_schedule_no ?? "",
-                        'fedPayable' => $item->fed_payable ?? 0.00,
-                        'discount' => 0.00,
+                        'fedPayable' => (int)$item->fed_payable ?? 0,
+                        'discount' => 0,
                         'saleType' => $SaleTypeData,
                         'sroItemSerialNo' => ""
                     ];
@@ -460,6 +504,14 @@ class InvoiceController extends Controller
     
     }
 
+
+
+
+     public function viewDetail($invoice_id)
+    {
+        $invoice = Invoice::where('id',$invoice_id)->first();
+        return view('invoices.view_detail',compact('invoice'));
+    }
 
 
 
@@ -588,5 +640,67 @@ class InvoiceController extends Controller
         // ]);
     }
 
+
+
+
+
+      public function getStatusType(Request $request)
+    {
+      
+        $today = Carbon::now()->format('Y-m-d'); 
+        $registrationNo = $request->query('registration_no');
+        
+        if (!$registrationNo) {
+            return response()->json(['success' => false, 'message' => 'Registration number is required']);
+        }
+    
+        $token = env('FBR_SECRET_KEY'); // Sandbox token
+        $url = "https://gw.fbr.gov.pk/dist/v1/statl";
+        $payload = json_encode(['Registration_No' => $registrationNo]);
+    
+       
+        // 3. Make GET request with query parameter
+        $response = Http::withHeaders([
+            'Content-Type'  => 'application/json',
+            'Authorization' => 'Bearer ' . $token,
+        ])->get($url, [
+            'regno' => $registrationNo,
+            'date' => $today,
+        ]);
+
+      
+         // 4. Check for HTTP errors
+        if ($response->failed()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'FBR API request failed',
+                'status'  => $response->status(),
+                'body'    => $response->body(),
+            ], 502);
+        }
+
+
+        
+         // 5. Decode & validate
+        $data = $response->json();
+        
+        if (!isset($data['status'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid response from FBR',
+                'body'    => $data,
+            ], 502);
+        }
+
+        // 6. Return success
+        return response()->json([
+            'success'           => true,
+            'status' => $data['status'],
+        ]);
+
+        
+     
+     
+    }
 
 }
