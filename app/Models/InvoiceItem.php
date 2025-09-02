@@ -42,4 +42,17 @@ class InvoiceItem extends Model
     {
         return $this->belongsTo(Invoice::class, 'invoice_id');
     }
+
+
+       public function hsCode()
+    {
+        return $this->belongsTo(HSCode::class, 'hs_code');
+    }
+
+
+       public function rateInfo()
+    {
+        return $this->belongsTo(Rate::class, 'rate');
+    }
+
 }

@@ -166,6 +166,8 @@
 
                      
                         <input type="hidden" name="total_retail_price" id="total_retail_price">
+                        <input type="hidden" name="total_sales_tax_applicable" id="total_sales_tax_applicable">
+                        <input type="hidden" name="total_value_sales_excluding_st" id="total_value_sales_excluding_st">
                     </div>
 
                     <!-- Invoice Items Section -->
@@ -709,6 +711,8 @@
             $row.find('input[name$="[retail_price]"]').val(retail.toFixed(2)).prop('readonly', true);
         
             updateTotalRetail();
+            updateTotalSalesTaxApplicable();
+            updateValueSalesExcludingST();
         });
 
 
@@ -725,6 +729,29 @@
             }
 
 
+
+            function updateTotalSalesTaxApplicable() {
+                let sum2 = 0;
+                $('input[name$="[sales_tax_applicable]"]').each(function() {
+                    const w = parseFloat($(this).val()) || 0;
+                    sum2 += w;
+                });
+                // 2 decimal places
+                $('#total_sales_tax_applicable').val(sum2.toFixed(2));
+            }
+
+
+
+
+            function updateValueSalesExcludingST() {
+                let sum3 = 0;
+                $('input[name$="[value_sales_excluding_st]"]').each(function() {
+                    const x = parseFloat($(this).val()) || 0;
+                    sum3 += x;
+                });
+                // 2 decimal places
+                $('#total_value_sales_excluding_st').val(sum3.toFixed(2));
+            }
 
         $(document).off('input change', 'input[name$="[value_sales_excluding_st]"], select[name$="[rate]"]');
         $(document).on('input change', 'input[name$="[value_sales_excluding_st]"], select[name$="[rate]"]', function () {
@@ -748,6 +775,8 @@
             $row.find('input[name$="[retail_price]"]').val(retail.toFixed(2)).prop('readonly', true);
         
             updateTotalRetail();
+            updateTotalSalesTaxApplicable();
+            updateValueSalesExcludingST();
         });
 
 
@@ -758,6 +787,8 @@
             $(document).on('click', '.remove-row', function() {
                 $(this).closest('.item-row').remove();
                 updateTotalRetail();
+                updateTotalSalesTaxApplicable();
+                updateValueSalesExcludingST();
             });
 
 
@@ -837,12 +868,16 @@
                 } else {
                     toSales();
                     updateTotalRetail();
+                    updateTotalSalesTaxApplicable();
+                    updateValueSalesExcludingST();
                 } 
             });
 
 
              // finally, kick it off once on page load in case you have existing rows
             updateTotalRetail();
+            updateTotalSalesTaxApplicable();
+            updateValueSalesExcludingST();
 
             // $(document).on('click', '.remove-row', function() {
             //     $(this).closest('.item-row').remove();

@@ -156,6 +156,8 @@ class InvoiceController extends Controller
                 'sale_province',
                 'sale_type',
                 'total_retail_price',
+                'total_sales_tax_applicable',
+                'total_value_sales_excluding_st'
             ]));
 
             if($invoiceTypeGroup == 'Sales'){
@@ -210,9 +212,8 @@ class InvoiceController extends Controller
             // Submit to FBR API
             $apiResponse = $this->submitToFbr($apiData);
             
-                dd($apiResponse);
               
-            if ($apiResponse['status'] === 200) {
+            if ($apiResponse['status'] === 200 && $apiResponse['response'] != ""  && $apiResponse['response']) {
                 $getInvoice = Invoice::where('id',$invoiceID)->first();
                 $getInvoice->status = 1;
                 $getInvoice->json_response = json_encode($apiResponse['response']);
@@ -683,7 +684,7 @@ class InvoiceController extends Controller
         
          // 5. Decode & validate
         $data = $response->json();
-        
+      
         if (!isset($data['status'])) {
             return response()->json([
                 'success' => false,
@@ -692,6 +693,7 @@ class InvoiceController extends Controller
             ], 502);
         }
 
+         
         // 6. Return success
         return response()->json([
             'success'           => true,

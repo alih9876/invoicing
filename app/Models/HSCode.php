@@ -21,4 +21,10 @@ class HSCode extends Model
         return $this->hasMany(Uom::class, 'hs_code_id', 'id');
     }
 
+
+        public function invoice_items()
+    {
+        return $this->hasMany(InvoiceItem::class, 'hs_code', 'id');
+    }
+
 }

@@ -74,7 +74,7 @@
 
          
             <td>
-                 @if($inv->status != 1)
+                 @if($inv->status == 1)
                     <a href="{{route('invoices.view_detail',['id'=> $inv->id])}}" class="btn-btn primary">View</a>
                  @endif
 

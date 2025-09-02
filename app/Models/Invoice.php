@@ -20,6 +20,7 @@ class Invoice extends Model
         'destination_address',
         'sale_type',
         'total_sales_tax_applicable',
+        'total_value_sales_excluding_st',
         'total_retail_price',
         'total_st_withheld_at_source',
         'total_extra_tax',

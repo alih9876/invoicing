@@ -63,6 +63,18 @@ Route::get('/sync-uoms-now', function () {
 
 
 
+Route::get('run-migrations',function () {
+    $exitCode = 
+    Artisan::call('migrate', [
+                    '--force' => true
+    ]);
+    print_r('Migration Command Executed Successfully');
+    print_r('<br>');
+    return $exitCode;
+})->name('run-migrations');
+
+
+
 Route::middleware('auth')->group(function () {
 
       // 👇 Add this dashboard route to fix your issue
